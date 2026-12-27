@@ -7,7 +7,8 @@ import {
   HiOutlineHome, 
   HiOutlineCalendar,
   HiMiniPhone,
-  HiOutlineBuildingOffice2
+  HiOutlineBuildingOffice2,
+  HiOutlineNewspaper
 } from "react-icons/hi2";
 
 interface NavButtonProps {
@@ -67,6 +68,9 @@ export default function Navbar() {
           </NavButton>
           <NavButton href="/schedule" isActive={isActive('/schedule')}>
             <HiOutlineCalendar className="h-6 w-6" />
+          </NavButton>
+          <NavButton href="/berita" isActive={isActive('/berita')}>
+            <HiOutlineNewspaper className="h-6 w-6" />
           </NavButton>
           <NavButton href="#call-section" isActive={isActive('#call-section')}>
             <HiMiniPhone className="h-6 w-6" />
