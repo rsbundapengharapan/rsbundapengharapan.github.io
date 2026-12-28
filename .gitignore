@@ -22,6 +22,9 @@
 *.pem
 *.bak
 
+# supabase migrations (lokal saja)
+/supabase/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
