@@ -41,6 +41,21 @@ type FormState = {
 };
 
 const emptyForm: FormState = { judul: "", slug: "", isi: "", gambar_url: "", instagram_url: "", is_published: false };
+
+const compressToWebp = async (blob: Blob, filename: string, maxDim = 1280, quality = 0.78) => {
+  const bitmap = await createImageBitmap(blob);
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas tidak tersedia");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+  if (!webp) throw new Error("Gagal kompres webp");
+  return new File([webp], filename, { type: "image/webp" });
+};
 const inputClass =
   "border border-gray-200 rounded-xl px-3 py-2.5 text-sm w-full focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50";
 
@@ -191,8 +206,27 @@ export default function AdminPage() {
       setMessage("Caption tidak ditemukan.");
       return;
     }
-    setForm({ ...form, instagram_url: url, isi: bersihkanCaption(data.caption) });
-    setMessage("Caption Instagram berhasil ditarik (hashtag & mention dibersihkan).");
+    const caption = bersihkanCaption(data.caption);
+    const isi = data.is_video ? `${caption}\n\nVideo : ${url}` : caption;
+
+    let nextFile: File | null = null;
+    if (data.thumbnail_base64) {
+      try {
+        const bytes = Uint8Array.from(atob(data.thumbnail_base64), (c) => c.charCodeAt(0));
+        const raw = new Blob([bytes], { type: data.thumbnail_type || "image/jpeg" });
+        nextFile = await compressToWebp(raw, `ig-${data.shortcode || "cover"}.webp`);
+      } catch {
+        // thumbnail gagal diproses -> tetap lanjut tanpa gambar
+      }
+    }
+
+    setForm({ ...form, instagram_url: url, isi });
+    if (nextFile) setFile(nextFile);
+    setMessage(
+      nextFile
+        ? `Caption + gambar${data.is_video ? " (thumbnail video)" : ""} berhasil ditarik & dikompres ke webp. Gambar diupload saat Simpan.`
+        : "Caption Instagram berhasil ditarik (hashtag & mention dibersihkan)."
+    );
   };
 
   const deleteBerita = async (berita: Berita) => {
@@ -512,7 +546,7 @@ export default function AdminPage() {
                       </button>
                     </div>
                     <p className="text-xs text-gray-400">
-                      Caption otomatis masuk ke Isi Berita tanpa hashtag &amp; mention. Media (foto/video) tampil lewat embed Instagram, tidak di-host di website.
+                      Caption otomatis masuk ke Isi Berita tanpa hashtag &amp; mention, thumbnail diambil &amp; dikompres ke webp. Untuk video/reels ditambahkan baris &ldquo;Video : URL&rdquo; dan videonya tampil via embed Instagram.
                     </p>
                   </div>
                   <div className="space-y-1.5">

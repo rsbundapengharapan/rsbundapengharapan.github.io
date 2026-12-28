@@ -53,24 +53,23 @@ function BeritaContent() {
                 <div className="h-64 bg-gray-200 animate-pulse rounded-3xl" />
               ) : selected ? (
                 <article className="bg-white rounded-3xl overflow-hidden">
-                  {selected.gambar_url ? (
-                    <img
-                      src={selected.gambar_url}
-                      alt={selected.judul}
-                      className="w-full max-h-[460px] object-cover"
-                    />
+                  {selected.instagram_url && igEmbedUrl(selected.instagram_url) ? (
+                    <div className="w-full flex justify-center bg-cuswhite py-4">
+                      <iframe
+                        src={igEmbedUrl(selected.instagram_url)}
+                        title={selected.judul}
+                        className="w-full max-w-[540px] h-[620px] border-0"
+                        loading="lazy"
+                        allow="encrypted-media"
+                      />
+                    </div>
                   ) : (
-                    selected.instagram_url &&
-                    igEmbedUrl(selected.instagram_url) && (
-                      <div className="w-full flex justify-center bg-cuswhite py-4">
-                        <iframe
-                          src={igEmbedUrl(selected.instagram_url)}
-                          title={selected.judul}
-                          className="w-full max-w-[540px] h-[620px] border-0"
-                          loading="lazy"
-                          allow="encrypted-media"
-                        />
-                      </div>
+                    selected.gambar_url && (
+                      <img
+                        src={selected.gambar_url}
+                        alt={selected.judul}
+                        className="w-full max-h-[460px] object-cover"
+                      />
                     )
                   )}
                   <div className="p-6 sm:p-10 max-w-3xl mx-auto">
