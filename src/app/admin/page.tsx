@@ -57,7 +57,8 @@ export default function AdminPage() {
       .eq("id", session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
-        if (error || !data) setMessage("Profil akun tidak ditemukan. Hubungi admin.");
+        if (error) setMessage(`Gagal memuat profil: ${error.message}`);
+        else if (!data) setMessage("Profil akun tidak ditemukan. Jalankan SQL perbaikan (002_grants.sql) atau hubungi admin.");
         else setProfile(data as Staff);
       });
   }, [session]);
