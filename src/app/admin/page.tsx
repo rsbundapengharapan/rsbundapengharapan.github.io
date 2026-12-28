@@ -17,7 +17,16 @@ import {
   HiOutlineClock,
   HiOutlineCalendarDays,
 } from "react-icons/hi2";
-import { supabase, supabaseReady, Berita, Staff, slugify, formatTanggal } from "../../lib/supabase";
+import {
+  supabase,
+  supabaseReady,
+  Berita,
+  Staff,
+  slugify,
+  formatTanggal,
+  igShortcode,
+  bersihkanCaption,
+} from "../../lib/supabase";
 import AkunPanel from "./AkunPanel";
 import JadwalPanel from "./JadwalPanel";
 
@@ -27,10 +36,11 @@ type FormState = {
   slug: string;
   isi: string;
   gambar_url: string;
+  instagram_url: string;
   is_published: boolean;
 };
 
-const emptyForm: FormState = { judul: "", slug: "", isi: "", gambar_url: "", is_published: false };
+const emptyForm: FormState = { judul: "", slug: "", isi: "", gambar_url: "", instagram_url: "", is_published: false };
 const inputClass =
   "border border-gray-200 rounded-xl px-3 py-2.5 text-sm w-full focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50";
 
@@ -137,6 +147,7 @@ export default function AdminPage() {
       slug: slugify(form.slug) || slugify(form.judul),
       isi: form.isi,
       gambar_url,
+      instagram_url: form.instagram_url.trim() || null,
       is_published: form.is_published,
     };
 
@@ -153,6 +164,35 @@ export default function AdminPage() {
     setForm(null);
     setFile(null);
     loadBerita();
+  };
+
+  const tarikIg = async () => {
+    if (!form) return;
+    const url = form.instagram_url.trim();
+    if (!igShortcode(url)) {
+      setMessage("Tempel URL postingan Instagram yang valid, contoh https://www.instagram.com/p/xxxx/");
+      return;
+    }
+    if (form.isi.trim() && !window.confirm("Ganti isi berita dengan caption Instagram?")) return;
+    setBusy(true);
+    setMessage("");
+    const { data, error } = await supabase.functions.invoke("instagram", { body: { url } });
+    setBusy(false);
+    if (error) {
+      let detail = error.message;
+      try {
+        const body = await (error as { context?: Response }).context?.json();
+        if (body?.error) detail = body.error;
+      } catch {}
+      setMessage(`Gagal menarik caption: ${detail}`);
+      return;
+    }
+    if (!data?.caption) {
+      setMessage("Caption tidak ditemukan.");
+      return;
+    }
+    setForm({ ...form, instagram_url: url, isi: bersihkanCaption(data.caption) });
+    setMessage("Caption Instagram berhasil ditarik (hashtag & mention dibersihkan).");
   };
 
   const deleteBerita = async (berita: Berita) => {
@@ -453,6 +493,28 @@ export default function AdminPage() {
                       <p className="text-xs text-gray-400">Kosongkan untuk dibuat otomatis dari judul.</p>
                     </div>
                   </div>
+                  <div className="space-y-1.5 bg-cuswhite rounded-2xl p-4">
+                    <label className="text-xs font-semibold text-gray-600">Tarik dari post IG (opsional)</label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        value={form.instagram_url}
+                        onChange={(e) => setForm({ ...form, instagram_url: e.target.value })}
+                        placeholder="https://www.instagram.com/p/..."
+                        className={inputClass}
+                      />
+                      <button
+                        type="button"
+                        onClick={tarikIg}
+                        disabled={busy}
+                        className="shrink-0 border border-cusblue text-cusblue rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/5 disabled:opacity-50"
+                      >
+                        {busy ? "Menarik..." : "Tarik Caption"}
+                      </button>
+                    </div>
+                    <p className="text-xs text-gray-400">
+                      Caption otomatis masuk ke Isi Berita tanpa hashtag &amp; mention. Media (foto/video) tampil lewat embed Instagram, tidak di-host di website.
+                    </p>
+                  </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-gray-600">Isi Berita</label>
                     <textarea
@@ -622,6 +684,7 @@ export default function AdminPage() {
                                     slug: berita.slug,
                                     isi: berita.isi,
                                     gambar_url: berita.gambar_url ?? "",
+                                    instagram_url: berita.instagram_url ?? "",
                                     is_published: berita.is_published,
                                   });
                                   setFile(null);

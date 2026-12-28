@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { HiOutlineMagnifyingGlass, HiArrowLeft } from "react-icons/hi2";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { supabase, supabaseReady, Berita, formatTanggal } from "../../lib/supabase";
+import { supabase, supabaseReady, Berita, formatTanggal, igEmbedUrl } from "../../lib/supabase";
 
 function BeritaContent() {
   const router = useRouter();
@@ -53,12 +53,25 @@ function BeritaContent() {
                 <div className="h-64 bg-gray-200 animate-pulse rounded-3xl" />
               ) : selected ? (
                 <article className="bg-white rounded-3xl overflow-hidden">
-                  {selected.gambar_url && (
+                  {selected.gambar_url ? (
                     <img
                       src={selected.gambar_url}
                       alt={selected.judul}
                       className="w-full max-h-[460px] object-cover"
                     />
+                  ) : (
+                    selected.instagram_url &&
+                    igEmbedUrl(selected.instagram_url) && (
+                      <div className="w-full flex justify-center bg-cuswhite py-4">
+                        <iframe
+                          src={igEmbedUrl(selected.instagram_url)}
+                          title={selected.judul}
+                          className="w-full max-w-[540px] h-[620px] border-0"
+                          loading="lazy"
+                          allow="encrypted-media"
+                        />
+                      </div>
+                    )
                   )}
                   <div className="p-6 sm:p-10 max-w-3xl mx-auto">
                     <span className="inline-block bg-cusblue/10 text-cusblue text-xs font-semibold px-3 py-1 rounded-full">

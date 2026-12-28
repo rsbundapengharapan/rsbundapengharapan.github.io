@@ -14,6 +14,7 @@ export type Berita = {
   judul: string;
   isi: string;
   gambar_url: string | null;
+  instagram_url: string | null;
   is_published: boolean;
   published_at: string;
   created_at: string;
@@ -50,3 +51,19 @@ export const slugify = (text: string) =>
 
 export const formatTanggal = (iso: string) =>
   new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+export const igShortcode = (url: string) =>
+  url.match(/instagram\.com\/(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/)?.[1] ?? "";
+
+export const igEmbedUrl = (url: string) => {
+  const code = igShortcode(url);
+  return code ? `https://www.instagram.com/p/${code}/embed` : "";
+};
+
+export const bersihkanCaption = (text: string) =>
+  text
+    .replace(/#[^\s#]+/g, "")
+    .replace(/@[a-zA-Z0-9._]+/g, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
