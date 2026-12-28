@@ -1,26 +1,26 @@
 import { HiPlus } from "react-icons/hi2";
-import doctorSchedules from '../../data/jadwal-dokter.json';
 import StatusCard from './StatusCard';
 import { useRouter } from "next/navigation";
-
-interface DoctorSchedule {
-  is_holiday: boolean;
-  doctor_id: string;
-  doctor_name: string;
-  day: string;
-  start_time: string;
-  end_time: string;
-  clinic: string;
-  quota: number;
-}
+import { useEffect, useState } from "react";
+import { supabase, supabaseReady, Jadwal } from "../../lib/supabase";
 
 export default function Info() {
     const router = useRouter();
+    const [todaySchedules, setTodaySchedules] = useState<Jadwal[]>([]);
     const currentDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     const currentDay = new Date().toLocaleDateString('id-ID', { weekday: 'long' }).toUpperCase();
     const currentTime = new Date().toTimeString().slice(0, 5);
 
-    const todaySchedules = doctorSchedules.filter((schedule: DoctorSchedule) => schedule.day === currentDay);
+    useEffect(() => {
+        if (!supabaseReady) return;
+        supabase
+            .from("jadwal_dokter")
+            .select("*")
+            .eq("day", currentDay)
+            .eq("is_holiday", false)
+            .order("start_time")
+            .then(({ data }) => setTodaySchedules((data as Jadwal[]) ?? []));
+    }, [currentDay]);
 
     const formatTime = (time: string) => {
         return time.slice(0, 5);
@@ -43,11 +43,11 @@ export default function Info() {
                         <p className="text-gray-500 text-sm">{currentDate}</p>
                         <ul className="mt-4">
                             {todaySchedules.length > 0 ? (
-                                todaySchedules.map((schedule: DoctorSchedule, index: number) => {
+                                todaySchedules.map((schedule) => {
                                     const clinicName = schedule.clinic.replace("Poliklinik ", "");
                                     const isInTimeRange = isCurrentTimeInRange(schedule.start_time, schedule.end_time);
                                     return (
-                                        <li key={index} className={`text-white text-sm mb-2 p-2 rounded-2xl ${isInTimeRange ? 'bg-cusblue' : 'bg-cusblue/80'} hover:bg-cusblue/100 transition-colors duration-300 flex justify-between items-center`}>
+                                        <li key={schedule.id} className={`text-white text-sm mb-2 p-2 rounded-2xl ${isInTimeRange ? 'bg-cusblue' : 'bg-cusblue/80'} hover:bg-cusblue/100 transition-colors duration-300 flex justify-between items-center`}>
                                             <div>
                                                 <span className="font-bold">Poli {clinicName}</span>
                                                 <br />

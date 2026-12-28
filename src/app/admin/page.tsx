@@ -15,9 +15,11 @@ import {
   HiOutlineDocumentText,
   HiOutlineCheckCircle,
   HiOutlineClock,
+  HiOutlineCalendarDays,
 } from "react-icons/hi2";
 import { supabase, supabaseReady, Berita, Staff, slugify, formatTanggal } from "../../lib/supabase";
 import AkunPanel from "./AkunPanel";
+import JadwalPanel from "./JadwalPanel";
 
 type FormState = {
   id?: string;
@@ -42,7 +44,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const [tab, setTab] = useState<"artikel" | "akun">("artikel");
+  const [tab, setTab] = useState<"artikel" | "akun" | "jadwal">("artikel");
   const [list, setList] = useState<Berita[]>([]);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<FormState | null>(null);
@@ -290,6 +292,16 @@ export default function AdminPage() {
           >
             <HiOutlineNewspaper className="h-5 w-5" /> Artikel
           </button>
+          <button
+            onClick={() => setTab("jadwal")}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+              tab === "jadwal"
+                ? "bg-cusblue text-white shadow-sm"
+                : "text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            <HiOutlineCalendarDays className="h-5 w-5" /> Jadwal Dokter
+          </button>
           {profile.role === "admin" && (
             <button
               onClick={() => setTab("akun")}
@@ -337,7 +349,11 @@ export default function AdminPage() {
             <img src="/logo.png" alt="RSBP" className="h-9 w-9 md:hidden" />
             <div>
               <h1 className="text-gray-900 text-lg font-bold leading-tight">
-                {tab === "artikel" ? "Dashboard Artikel" : "Kelola Akun"}
+                {tab === "artikel"
+                  ? "Dashboard Artikel"
+                  : tab === "jadwal"
+                    ? "Jadwal Dokter"
+                    : "Kelola Akun"}
               </h1>
               <p className="text-gray-400 text-xs">
                 Selamat datang, {profile.username} &middot; {profile.role === "admin" ? "Admin" : "Petugas"}
@@ -350,6 +366,12 @@ export default function AdminPage() {
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "artikel" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
             >
               Artikel
+            </button>
+            <button
+              onClick={() => setTab("jadwal")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "jadwal" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
+            >
+              Jadwal
             </button>
             {profile.role === "admin" && (
               <button
@@ -372,7 +394,9 @@ export default function AdminPage() {
             </div>
           )}
 
-          {tab === "akun" && profile.role === "admin" ? (
+          {tab === "jadwal" ? (
+            <JadwalPanel />
+          ) : tab === "akun" && profile.role === "admin" ? (
             <AkunPanel currentUserId={profile.id} />
           ) : (
             <>

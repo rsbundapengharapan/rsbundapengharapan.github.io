@@ -26,6 +26,20 @@ export type Staff = {
   created_at: string;
 };
 
+export type Jadwal = {
+  id: string;
+  doctor_id: string;
+  doctor_name: string;
+  day: string;
+  start_time: string;
+  end_time: string;
+  clinic: string;
+  quota: number;
+  is_holiday: boolean;
+};
+
+export const HARI = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU"];
+
 export const slugify = (text: string) =>
   text
     .toLowerCase()
