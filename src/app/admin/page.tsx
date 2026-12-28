@@ -2,9 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { HiOutlinePlus, HiOutlineMagnifyingGlass, HiOutlineArrowRightOnRectangle } from "react-icons/hi2";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import {
+  HiOutlinePlus,
+  HiOutlineMagnifyingGlass,
+  HiOutlineArrowRightOnRectangle,
+  HiOutlineNewspaper,
+  HiOutlineUsers,
+  HiOutlineGlobeAlt,
+  HiOutlinePencilSquare,
+  HiOutlineTrash,
+  HiOutlineEye,
+  HiOutlineDocumentText,
+  HiOutlineCheckCircle,
+  HiOutlineClock,
+} from "react-icons/hi2";
 import { supabase, supabaseReady, Berita, Staff, slugify, formatTanggal } from "../../lib/supabase";
 import AkunPanel from "./AkunPanel";
 
@@ -18,7 +29,8 @@ type FormState = {
 };
 
 const emptyForm: FormState = { judul: "", slug: "", isi: "", gambar_url: "", is_published: false };
-const inputClass = "border rounded-xl px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-cusblue/30";
+const inputClass =
+  "border border-gray-200 rounded-xl px-3 py-2.5 text-sm w-full focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50";
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
@@ -158,347 +170,464 @@ export default function AdminPage() {
     `${b.judul} ${b.slug}`.toLowerCase().includes(search.toLowerCase())
   );
 
-  const statCards = [
-    { label: "Total Berita", value: total, color: "text-gray-900" },
-    { label: "Publik", value: publik, color: "text-green-600" },
-    { label: "Draft", value: draft, color: "text-amber-600" },
+  const stats = [
+    {
+      label: "Total Berita",
+      value: total,
+      icon: <HiOutlineDocumentText className="h-5 w-5" />,
+      iconBg: "bg-cusblue/10 text-cusblue",
+    },
+    {
+      label: "Publik",
+      value: publik,
+      icon: <HiOutlineCheckCircle className="h-5 w-5" />,
+      iconBg: "bg-green-100 text-green-600",
+    },
+    {
+      label: "Draft",
+      value: draft,
+      icon: <HiOutlineClock className="h-5 w-5" />,
+      iconBg: "bg-amber-100 text-amber-600",
+    },
   ];
 
+  if (checking) {
+    return (
+      <main className="min-h-screen bg-[#EEF1F5] font-avenir flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-4 border-cusblue/20 border-t-cusblue animate-spin" />
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="min-h-screen bg-[#EEF1F5] font-avenir flex items-center justify-center p-4">
+        <form
+          onSubmit={login}
+          className="w-full max-w-sm bg-white rounded-3xl shadow-sm p-8 space-y-5"
+        >
+          <div className="text-center space-y-2">
+            <img src="/logo.png" alt="RS Bunda Pengharapan" className="h-16 w-16 mx-auto" />
+            <h1 className="text-gray-900 text-xl font-bold">Dashboard RSBP</h1>
+            <p className="text-gray-500 text-sm">Login Admin &amp; Petugas</p>
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-gray-600">Username</label>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Masukkan username"
+              autoComplete="username"
+              required
+              className={inputClass}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-gray-600">Password</label>
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Masukkan password"
+              type="password"
+              autoComplete="current-password"
+              required
+              className={inputClass}
+            />
+          </div>
+          {loginError && (
+            <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{loginError}</p>
+          )}
+          <button
+            disabled={busy}
+            className="w-full bg-cusblue text-white rounded-xl px-3 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90 transition-colors"
+          >
+            {busy ? "Memproses..." : "Masuk"}
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <main className="min-h-screen bg-[#EEF1F5] font-avenir flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-sm p-8 text-center space-y-4 max-w-md">
+          <p className="text-gray-600 text-sm">{message || "Memuat profil..."}</p>
+          <button
+            onClick={logout}
+            className="inline-flex items-center gap-2 border rounded-xl px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            <HiOutlineArrowRightOnRectangle className="h-4 w-4" /> Logout
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const initials = profile.username.slice(0, 2).toUpperCase();
+
   return (
-    <main className="min-h-screen max-w-7xl mx-auto bg-cuswhite rounded-3xl m-2 font-avenir">
-      <Navbar />
-      <div className="p-4">
-        <div className="container mx-auto p-4 sm:p-8">
-          {checking ? (
-            <div className="h-64 bg-gray-200 animate-pulse rounded-3xl" />
-          ) : !session ? (
-            <form onSubmit={login} className="max-w-sm mx-auto bg-white rounded-3xl p-8 space-y-4 mt-8">
-              <div className="text-center">
-                <h1 className="text-gray-900 text-xl font-bold">Login Staff</h1>
-                <p className="text-gray-500 text-sm mt-1">Admin &amp; Petugas RS Bunda Pengharapan</p>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">Username</label>
-                <input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="username"
-                  autoComplete="username"
-                  required
-                  className={inputClass}
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">Password</label>
-                <input
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  className={inputClass}
-                />
-              </div>
-              {loginError && <p className="text-sm text-red-600">{loginError}</p>}
-              <button
-                disabled={busy}
-                className="w-full bg-cusblue text-white rounded-xl px-3 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90"
-              >
-                {busy ? "Memproses..." : "Login"}
-              </button>
-            </form>
-          ) : !profile ? (
-            <div className="text-center space-y-3 py-10">
-              <p className="text-gray-600">{message || "Memuat profil..."}</p>
-              <button onClick={logout} className="text-sm text-cusblue font-semibold">
-                Logout
-              </button>
+    <main className="min-h-screen bg-[#EEF1F5] font-avenir md:flex">
+      {/* Sidebar desktop */}
+      <aside className="hidden md:flex w-64 flex-col bg-white border-r border-gray-100 p-5 sticky top-0 h-screen shrink-0">
+        <div className="flex items-center gap-3 px-2 pb-6 border-b border-gray-100">
+          <img src="/logo.png" alt="RSBP" className="h-10 w-10" />
+          <div>
+            <p className="text-gray-900 font-bold text-sm leading-tight">RSBP Dashboard</p>
+            <p className="text-gray-400 text-xs">Panel Manajemen</p>
+          </div>
+        </div>
+
+        <div className="pt-5 space-y-1">
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Menu</p>
+          <button
+            onClick={() => setTab("artikel")}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+              tab === "artikel"
+                ? "bg-cusblue text-white shadow-sm"
+                : "text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            <HiOutlineNewspaper className="h-5 w-5" /> Artikel
+          </button>
+          {profile.role === "admin" && (
+            <button
+              onClick={() => setTab("akun")}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                tab === "akun"
+                  ? "bg-cusblue text-white shadow-sm"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              <HiOutlineUsers className="h-5 w-5" /> Akun
+            </button>
+          )}
+        </div>
+
+        <div className="mt-auto space-y-2">
+          <a
+            href="/"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50"
+          >
+            <HiOutlineGlobeAlt className="h-5 w-5" /> Lihat Website
+          </a>
+          <div className="flex items-center gap-3 bg-cuswhite rounded-2xl p-3">
+            <div className="h-9 w-9 rounded-full bg-cusblue text-white flex items-center justify-center text-xs font-bold shrink-0">
+              {initials}
             </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-gray-900 text-sm font-semibold truncate">{profile.username}</p>
+              <p className="text-gray-500 text-xs capitalize">{profile.role}</p>
+            </div>
+            <button
+              onClick={logout}
+              title="Logout"
+              className="text-gray-400 hover:text-red-600 p-1"
+            >
+              <HiOutlineArrowRightOnRectangle className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Konten */}
+      <div className="flex-1 min-w-0">
+        <header className="bg-white border-b border-gray-100 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="RSBP" className="h-9 w-9 md:hidden" />
+            <div>
+              <h1 className="text-gray-900 text-lg font-bold leading-tight">
+                {tab === "artikel" ? "Dashboard Artikel" : "Kelola Akun"}
+              </h1>
+              <p className="text-gray-400 text-xs">
+                Selamat datang, {profile.username} &middot; {profile.role === "admin" ? "Admin" : "Petugas"}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 md:hidden">
+            <button
+              onClick={() => setTab("artikel")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "artikel" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
+            >
+              Artikel
+            </button>
+            {profile.role === "admin" && (
+              <button
+                onClick={() => setTab("akun")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "akun" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
+              >
+                Akun
+              </button>
+            )}
+            <button onClick={logout} className="p-2 text-gray-500 hover:text-red-600 border rounded-lg">
+              <HiOutlineArrowRightOnRectangle className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        <div className="p-5 sm:p-8 space-y-6">
+          {message && (
+            <div className="bg-white border-l-4 border-cusblue rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm">
+              {message}
+            </div>
+          )}
+
+          {tab === "akun" && profile.role === "admin" ? (
+            <AkunPanel currentUserId={profile.id} />
           ) : (
-            <div className="space-y-5">
-              {/* Header */}
-              <div className="bg-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-full bg-cusblue text-white flex items-center justify-center font-bold uppercase">
-                    {profile.username.slice(0, 2)}
+            <>
+              {/* Statistik */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {stats.map((s) => (
+                  <div key={s.label} className="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-4">
+                    <div className={`h-11 w-11 rounded-xl flex items-center justify-center ${s.iconBg}`}>
+                      {s.icon}
+                    </div>
+                    <div>
+                      <p className="text-gray-500 text-xs">{s.label}</p>
+                      <p className="text-gray-900 text-2xl font-bold leading-tight">{s.value}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h1 className="text-gray-900 text-lg font-bold leading-tight">Dashboard</h1>
-                    <p className="text-gray-500 text-sm">
-                      {profile.username} &middot;{" "}
-                      <span
-                        className={`font-semibold ${profile.role === "admin" ? "text-cusblue" : "text-gray-600"}`}
-                      >
-                        {profile.role === "admin" ? "Admin" : "Petugas"}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={logout}
-                  className="inline-flex items-center gap-2 border rounded-xl px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  <HiOutlineArrowRightOnRectangle className="h-4 w-4" /> Logout
-                </button>
+                ))}
               </div>
 
-              {/* Tabs */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setTab("artikel")}
-                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === "artikel" ? "bg-cusblue text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
-                >
-                  Artikel
-                </button>
-                {profile.role === "admin" && (
-                  <button
-                    onClick={() => setTab("akun")}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === "akun" ? "bg-cusblue text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
-                  >
-                    Akun
-                  </button>
-                )}
-              </div>
-
-              {message && (
-                <div className="bg-white border-l-4 border-cusblue rounded-xl px-4 py-3 text-sm text-gray-700">
-                  {message}
-                </div>
-              )}
-
-              {tab === "akun" && profile.role === "admin" ? (
-                <AkunPanel currentUserId={profile.id} />
-              ) : (
-                <>
-                  {/* Stats */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {statCards.map((s) => (
-                      <div key={s.label} className="bg-white rounded-3xl p-5">
-                        <p className="text-gray-500 text-xs">{s.label}</p>
-                        <p className={`text-2xl font-bold mt-1 ${s.color}`}>{s.value}</p>
-                      </div>
-                    ))}
+              {/* Form artikel */}
+              {form && (
+                <form onSubmit={saveBerita} className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-gray-900 font-bold">{form.id ? "Edit Berita" : "Tulis Berita Baru"}</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm(null);
+                        setFile(null);
+                      }}
+                      className="text-sm text-gray-500 hover:text-gray-800"
+                    >
+                      Tutup
+                    </button>
                   </div>
-
-                  {/* Form */}
-                  {form && (
-                    <form onSubmit={saveBerita} className="bg-white rounded-3xl p-6 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h2 className="text-gray-900 font-bold">{form.id ? "Edit Berita" : "Tulis Berita Baru"}</h2>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setForm(null);
-                            setFile(null);
-                          }}
-                          className="text-sm text-gray-500 hover:text-gray-800"
-                        >
-                          Tutup
-                        </button>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-gray-600">Judul</label>
-                        <input
-                          value={form.judul}
-                          onChange={(e) => setForm({ ...form, judul: e.target.value })}
-                          placeholder="Judul berita"
-                          required
-                          className={inputClass}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-gray-600">Judul</label>
+                      <input
+                        value={form.judul}
+                        onChange={(e) => setForm({ ...form, judul: e.target.value })}
+                        placeholder="Judul berita"
+                        required
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-gray-600">Slug URL</label>
+                      <input
+                        value={form.slug}
+                        onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                        placeholder={slugify(form.judul) || "otomatis-dari-judul"}
+                        className={inputClass}
+                      />
+                      <p className="text-xs text-gray-400">Kosongkan untuk dibuat otomatis dari judul.</p>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-gray-600">Isi Berita</label>
+                    <textarea
+                      value={form.isi}
+                      onChange={(e) => setForm({ ...form, isi: e.target.value })}
+                      placeholder="Tulis isi berita..."
+                      required
+                      rows={8}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-gray-600">Gambar (opsional)</label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                        className="text-sm file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cusblue/10 file:text-cusblue file:text-sm file:font-semibold"
+                      />
+                      {(file || form.gambar_url) && (
+                        <img
+                          src={file ? URL.createObjectURL(file) : form.gambar_url}
+                          alt="preview"
+                          className="h-20 w-32 rounded-xl object-cover"
                         />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-gray-600">Slug URL</label>
-                        <input
-                          value={form.slug}
-                          onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                          placeholder={slugify(form.judul) || "otomatis-dari-judul"}
-                          className={inputClass}
-                        />
-                        <p className="text-xs text-gray-400">Kosongkan untuk dibuat otomatis dari judul.</p>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-gray-600">Isi Berita</label>
-                        <textarea
-                          value={form.isi}
-                          onChange={(e) => setForm({ ...form, isi: e.target.value })}
-                          placeholder="Tulis isi berita..."
-                          required
-                          rows={8}
-                          className={inputClass}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-semibold text-gray-600">Gambar (opsional)</label>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                            className="text-sm file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cusblue/10 file:text-cusblue file:text-sm file:font-semibold"
-                          />
-                          {(file || form.gambar_url) && (
-                            <img
-                              src={file ? URL.createObjectURL(file) : form.gambar_url}
-                              alt="preview"
-                              className="h-20 w-32 rounded-xl object-cover"
-                            />
-                          )}
-                        </div>
-                      </div>
-                      <label className="flex items-center gap-2 text-sm text-gray-700">
-                        <input
-                          type="checkbox"
-                          checked={form.is_published}
-                          onChange={(e) => setForm({ ...form, is_published: e.target.checked })}
-                          className="h-4 w-4 accent-cusblue"
-                        />
-                        Publikasikan (tampil di website)
-                      </label>
-                      <div className="flex gap-2">
-                        <button
-                          disabled={busy}
-                          className="bg-cusblue text-white rounded-xl px-5 py-2 text-sm font-semibold disabled:opacity-50"
-                        >
-                          {busy ? "Menyimpan..." : "Simpan Berita"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setForm(null);
-                            setFile(null);
-                          }}
-                          className="border rounded-xl px-4 py-2 text-sm"
-                        >
-                          Batal
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* List */}
-                  <div className="bg-white rounded-3xl overflow-hidden">
-                    <div className="p-5 flex flex-wrap items-center justify-between gap-3 border-b">
-                      <div className="relative w-full sm:w-64">
-                        <HiOutlineMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <input
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Cari artikel..."
-                          className="w-full border rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cusblue/30"
-                        />
-                      </div>
-                      {!form && (
-                        <button
-                          onClick={() => {
-                            setForm(emptyForm);
-                            setFile(null);
-                            setMessage("");
-                          }}
-                          className="inline-flex items-center gap-2 bg-cusblue text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/90"
-                        >
-                          <HiOutlinePlus className="h-4 w-4" /> Tulis Berita
-                        </button>
                       )}
                     </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm text-left">
-                        <thead className="text-gray-500 border-b bg-gray-50/50">
-                          <tr>
-                            <th className="p-4">Berita</th>
-                            <th className="p-4">Tanggal</th>
-                            <th className="p-4">Status</th>
-                            <th className="p-4">Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {filtered.length === 0 && (
-                            <tr>
-                              <td colSpan={4} className="p-8 text-center text-gray-500">
-                                {list.length === 0 ? "Belum ada berita. Mulai dengan tombol Tulis Berita." : "Tidak ada artikel yang cocok."}
-                              </td>
-                            </tr>
-                          )}
-                          {filtered.map((berita) => (
-                            <tr key={berita.id} className="border-b last:border-0 hover:bg-gray-50/50">
-                              <td className="p-4">
-                                <div className="flex items-center gap-3">
-                                  {berita.gambar_url ? (
-                                    <img
-                                      src={berita.gambar_url}
-                                      alt={berita.judul}
-                                      className="h-12 w-16 rounded-lg object-cover shrink-0"
-                                    />
-                                  ) : (
-                                    <div className="h-12 w-16 rounded-lg bg-cusblue/10 text-cusblue text-[10px] font-bold flex items-center justify-center text-center shrink-0">
-                                      RSBP
-                                    </div>
-                                  )}
-                                  <div className="min-w-0">
-                                    <p className="font-semibold text-gray-800 line-clamp-1">{berita.judul}</p>
-                                    <p className="text-xs text-gray-400 line-clamp-1">/{berita.slug}</p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="p-4 text-gray-500 whitespace-nowrap">{formatTanggal(berita.published_at)}</td>
-                              <td className="p-4">
-                                <span
-                                  className={`px-2 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${berita.is_published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}
-                                >
-                                  {berita.is_published ? "Publik" : "Draft"}
-                                </span>
-                              </td>
-                              <td className="p-4">
-                                <div className="flex gap-2">
-                                  {berita.is_published && (
-                                    <a
-                                      href={`/berita?slug=${berita.slug}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="border rounded-lg px-3 py-1 hover:bg-gray-50 whitespace-nowrap"
-                                    >
-                                      Lihat
-                                    </a>
-                                  )}
-                                  <button
-                                    onClick={() => {
-                                      setForm({
-                                        id: berita.id,
-                                        judul: berita.judul,
-                                        slug: berita.slug,
-                                        isi: berita.isi,
-                                        gambar_url: berita.gambar_url ?? "",
-                                        is_published: berita.is_published,
-                                      });
-                                      setFile(null);
-                                      setMessage("");
-                                      window.scrollTo({ top: 0, behavior: "smooth" });
-                                    }}
-                                    className="border rounded-lg px-3 py-1 hover:bg-gray-50"
-                                  >
-                                    Edit
-                                  </button>
-                                  <button
-                                    onClick={() => deleteBerita(berita)}
-                                    className="border border-red-200 text-red-600 rounded-lg px-3 py-1 hover:bg-red-50"
-                                  >
-                                    Hapus
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
                   </div>
-                </>
+                  <label className="flex items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={form.is_published}
+                      onChange={(e) => setForm({ ...form, is_published: e.target.checked })}
+                      className="h-4 w-4 accent-cusblue"
+                    />
+                    Publikasikan (tampil di website)
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      disabled={busy}
+                      className="bg-cusblue text-white rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90"
+                    >
+                      {busy ? "Menyimpan..." : "Simpan Berita"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm(null);
+                        setFile(null);
+                      }}
+                      className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </form>
               )}
-            </div>
+
+              {/* Tabel artikel */}
+              <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                <div className="p-5 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100">
+                  <div>
+                    <h2 className="text-gray-900 font-bold">Daftar Berita</h2>
+                    <p className="text-gray-400 text-xs mt-0.5">{total} artikel tersimpan</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div className="relative flex-1 sm:w-56">
+                      <HiOutlineMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Cari artikel..."
+                        className="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cusblue/25"
+                      />
+                    </div>
+                    {!form && (
+                      <button
+                        onClick={() => {
+                          setForm(emptyForm);
+                          setFile(null);
+                          setMessage("");
+                        }}
+                        className="inline-flex items-center gap-1.5 bg-cusblue text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/90 shrink-0"
+                      >
+                        <HiOutlinePlus className="h-4 w-4" /> Tulis Berita
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="text-gray-400 text-xs uppercase border-b border-gray-100 bg-gray-50/60">
+                      <tr>
+                        <th className="px-5 py-3 font-semibold">Berita</th>
+                        <th className="px-5 py-3 font-semibold">Tanggal</th>
+                        <th className="px-5 py-3 font-semibold">Status</th>
+                        <th className="px-5 py-3 font-semibold text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {filtered.length === 0 && (
+                        <tr>
+                          <td colSpan={4} className="px-5 py-12 text-center text-gray-400">
+                            {list.length === 0
+                              ? "Belum ada berita. Mulai dengan tombol Tulis Berita."
+                              : "Tidak ada artikel yang cocok."}
+                          </td>
+                        </tr>
+                      )}
+                      {filtered.map((berita) => (
+                        <tr key={berita.id} className="hover:bg-gray-50/50">
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              {berita.gambar_url ? (
+                                <img
+                                  src={berita.gambar_url}
+                                  alt={berita.judul}
+                                  className="h-12 w-16 rounded-lg object-cover shrink-0"
+                                />
+                              ) : (
+                                <div className="h-12 w-16 rounded-lg bg-cusblue/10 text-cusblue text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  RSBP
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="font-semibold text-gray-800 line-clamp-1">{berita.judul}</p>
+                                <p className="text-xs text-gray-400 line-clamp-1">/{berita.slug}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-5 py-4 text-gray-500 whitespace-nowrap">
+                            {formatTanggal(berita.published_at)}
+                          </td>
+                          <td className="px-5 py-4">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
+                                berita.is_published
+                                  ? "bg-green-50 text-green-700"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${berita.is_published ? "bg-green-500" : "bg-amber-500"}`}
+                              />
+                              {berita.is_published ? "Publik" : "Draft"}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4">
+                            <div className="flex gap-1.5 justify-end">
+                              {berita.is_published && (
+                                <a
+                                  href={`/berita?slug=${berita.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Lihat di website"
+                                  className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600"
+                                >
+                                  <HiOutlineEye className="h-4 w-4" />
+                                </a>
+                              )}
+                              <button
+                                onClick={() => {
+                                  setForm({
+                                    id: berita.id,
+                                    judul: berita.judul,
+                                    slug: berita.slug,
+                                    isi: berita.isi,
+                                    gambar_url: berita.gambar_url ?? "",
+                                    is_published: berita.is_published,
+                                  });
+                                  setFile(null);
+                                  setMessage("");
+                                  window.scrollTo({ top: 0, behavior: "smooth" });
+                                }}
+                                title="Edit"
+                                className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600"
+                              >
+                                <HiOutlinePencilSquare className="h-4 w-4" />
+                              </button>
+                              <button
+                                onClick={() => deleteBerita(berita)}
+                                title="Hapus"
+                                className="inline-flex items-center gap-1 border border-red-100 text-red-600 rounded-lg px-2.5 py-1.5 hover:bg-red-50"
+                              >
+                                <HiOutlineTrash className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>
-      <Footer />
     </main>
   );
 }
