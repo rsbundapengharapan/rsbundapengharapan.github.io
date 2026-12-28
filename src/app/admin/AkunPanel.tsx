@@ -68,36 +68,39 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
 
   return (
     <div className="space-y-4">
-      <form onSubmit={createUser} className="bg-white rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Username"
-          required
-          className="border rounded-xl px-3 py-2 text-sm"
-        />
-        <input
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password (min. 6)"
-          type="text"
-          required
-          className="border rounded-xl px-3 py-2 text-sm"
-        />
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value as "petugas" | "admin")}
-          className="border rounded-xl px-3 py-2 text-sm"
-        >
-          <option value="petugas">Petugas (CRUD artikel)</option>
-          <option value="admin">Admin (kelola akun)</option>
-        </select>
-        <button
-          disabled={busy}
-          className="bg-cusblue text-white rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50"
-        >
-          Tambah Akun
-        </button>
+      <form onSubmit={createUser} className="bg-white rounded-3xl p-6 space-y-3">
+        <h2 className="text-gray-900 font-bold">Tambah Akun Staff</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Username"
+            required
+            className="border rounded-xl px-3 py-2 text-sm"
+          />
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password (min. 6)"
+            type="text"
+            required
+            className="border rounded-xl px-3 py-2 text-sm"
+          />
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as "petugas" | "admin")}
+            className="border rounded-xl px-3 py-2 text-sm"
+          >
+            <option value="petugas">Petugas (CRUD artikel)</option>
+            <option value="admin">Admin (kelola akun)</option>
+          </select>
+          <button
+            disabled={busy}
+            className="bg-cusblue text-white rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          >
+            Tambah Akun
+          </button>
+        </div>
       </form>
 
       {message && <p className="text-sm text-gray-600 px-2">{message}</p>}
