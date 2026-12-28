@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   HiOutlinePlus,
@@ -29,6 +29,15 @@ import {
 } from "../../lib/supabase";
 import AkunPanel from "./AkunPanel";
 import JadwalPanel from "./JadwalPanel";
+
+declare global {
+  interface Window {
+    hcaptcha?: {
+      render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+      reset: (widgetId?: string) => void;
+    };
+  }
+}
 
 type FormState = {
   id?: string;
@@ -68,6 +77,10 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
+  const siteKey = process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY || "";
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaEl = useRef<HTMLDivElement>(null);
+  const captchaWidget = useRef<string | null>(null);
 
   const [tab, setTab] = useState<"artikel" | "akun" | "jadwal">("artikel");
   const [list, setList] = useState<Berita[]>([]);
@@ -84,6 +97,38 @@ export default function AdminPage() {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (checking || session || !siteKey || !captchaEl.current) return;
+    const render = () => {
+      if (!window.hcaptcha || !captchaEl.current || captchaWidget.current) return;
+      captchaWidget.current = window.hcaptcha.render(captchaEl.current, {
+        sitekey: siteKey,
+        callback: (token: string) => setCaptchaToken(token),
+        "expired-callback": () => setCaptchaToken(""),
+        "error-callback": () => setCaptchaToken(""),
+      });
+    };
+    if (window.hcaptcha) {
+      render();
+      return;
+    }
+    let script = document.querySelector<HTMLScriptElement>("script[data-hcaptcha]");
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://js.hcaptcha.com/1/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.setAttribute("data-hcaptcha", "1");
+      script.onload = render;
+      document.head.appendChild(script);
+    } else {
+      script.addEventListener("load", render);
+    }
+    return () => {
+      script?.removeEventListener("load", render);
+    };
+  }, [checking, session, siteKey]);
 
   useEffect(() => {
     if (!session) {
@@ -121,16 +166,34 @@ export default function AdminPage() {
       setLoginError("Supabase belum dikonfigurasi.");
       return;
     }
+    if (siteKey && !captchaToken) {
+      setLoginError("Selesaikan verifikasi captcha dulu.");
+      return;
+    }
     setBusy(true);
     setLoginError("");
     const input = username.trim().toLowerCase();
     const email = input.includes("@") ? input : `${input}@rsbp.local`;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: siteKey ? { captchaToken } : undefined,
+    });
     setBusy(false);
-    if (error) setLoginError("Username atau password salah.");
+    if (error) {
+      setLoginError(
+        error.message.toLowerCase().includes("captcha")
+          ? "Verifikasi captcha gagal. Coba ulangi."
+          : "Username atau password salah."
+      );
+      setCaptchaToken("");
+      if (captchaWidget.current) window.hcaptcha?.reset(captchaWidget.current);
+    }
   };
 
   const logout = async () => {
+    captchaWidget.current = null;
+    setCaptchaToken("");
     await supabase.auth.signOut();
     setProfile(null);
     setList([]);
@@ -310,6 +373,13 @@ export default function AdminPage() {
               className={inputClass}
             />
           </div>
+          {siteKey ? (
+            <div ref={captchaEl} className="flex justify-center" />
+          ) : (
+            <p className="text-xs text-amber-600 bg-amber-50 rounded-xl px-3 py-2">
+              CAPTCHA belum dikonfigurasi (NEXT_PUBLIC_HCAPTCHA_SITE_KEY).
+            </p>
+          )}
           {loginError && (
             <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{loginError}</p>
           )}
