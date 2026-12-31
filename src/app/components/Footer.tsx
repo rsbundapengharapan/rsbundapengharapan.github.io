@@ -14,7 +14,7 @@ export default function Footer() {
           className="inline-flex items-center gap-1.5 transition-colors hover:text-cusblue"
         >
           Website by
-          <Image src="/images/arwildo-software-cr.svg" alt="Arwildo Software" width={72} height={32} className="h-5 w-auto" />
+          <Image src="/images/logo-arwildo-software-simple.webp" alt="Arwildo Software" width={127} height={55} className="h-5 w-auto" />
         </a>
       </div>
     </footer>

@@ -151,10 +151,30 @@ export default function Landing() {
           <button
             type="button"
             onClick={scrollToCall}
-            className="group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-3xl bg-cusblue p-4 text-left transition-colors duration-300 hover:bg-[#24589B]"
+            className="group relative flex min-h-[220px] flex-col overflow-hidden rounded-3xl bg-cusblue p-4 text-left transition-colors duration-300 hover:bg-[#24589B]"
             aria-label="Hubungi admisi RS Bunda Pengharapan"
           >
-            <HiOutlinePhone className="h-14 w-14 text-white transition-transform duration-300 group-hover:scale-105" />
+            <span className="flex flex-1 items-center justify-center">
+              <span className="relative flex h-36 w-36 items-center justify-center">
+                <svg className="absolute inset-0 h-full w-full" viewBox="0 0 120 120" aria-hidden="true">
+                  {Array.from({ length: 28 }).map((_, i) => (
+                    <line
+                      key={i}
+                      x1="60"
+                      y1="2"
+                      x2="60"
+                      y2="10"
+                      stroke="#fff"
+                      strokeOpacity="0.4"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      transform={`rotate(${(i * 360) / 28} 60 60)`}
+                    />
+                  ))}
+                </svg>
+                <HiOutlinePhone className="relative h-20 w-20 text-white transition-transform duration-300 group-hover:scale-105" />
+              </span>
+            </span>
             <div>
               <span className="text-sm font-semibold text-white">Hubungi</span>
               <p className="mt-0.5 text-xs text-white/80">Admisi & pendaftaran</p>

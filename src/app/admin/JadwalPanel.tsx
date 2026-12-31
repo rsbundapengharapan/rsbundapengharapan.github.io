@@ -42,6 +42,8 @@ export default function JadwalPanel() {
   const [form, setForm] = useState<FormState | null>(null);
   const [filterDay, setFilterDay] = useState("");
   const [filterDoctor, setFilterDoctor] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [bulkStatus, setBulkStatus] = useState<StatusPraktik | "">("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -55,7 +57,11 @@ export default function JadwalPanel() {
     const { data, error } = await supabase.from("jadwal_dokter").select("*");
     setReady(true);
     if (error) setMessage(error.message);
-    else setList(((data as Jadwal[]) ?? []).sort(sortJadwal));
+    else {
+      const rows = ((data as Jadwal[]) ?? []).sort(sortJadwal);
+      setList(rows);
+      setSelected((prev) => prev.filter((id) => rows.some((r) => r.id === id)));
+    }
   };
 
   useEffect(() => {
@@ -105,12 +111,61 @@ export default function JadwalPanel() {
     }
   };
 
+  const toggleSelect = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const bulkUpdateStatus = async () => {
+    if (!bulkStatus || selected.length === 0) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase
+      .from("jadwal_dokter")
+      .update({ status: bulkStatus, is_holiday: bulkStatus === "libur" })
+      .in("id", selected);
+    setBusy(false);
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+    const label = STATUS_PRAKTIK.find((s) => s.value === bulkStatus)?.label ?? bulkStatus;
+    setMessage(`${selected.length} jadwal diubah ke status ${label}.`);
+    setBulkStatus("");
+    setSelected([]);
+    load();
+  };
+
+  const bulkDelete = async () => {
+    if (selected.length === 0) return;
+    if (!window.confirm(`Hapus ${selected.length} jadwal terpilih?`)) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.from("jadwal_dokter").delete().in("id", selected);
+    setBusy(false);
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+    setMessage(`${selected.length} jadwal dihapus.`);
+    setSelected([]);
+    load();
+  };
+
   const doctors = Array.from(new Map(list.map((r) => [r.doctor_id, r.doctor_name])).entries()).sort((a, b) =>
     a[1].localeCompare(b[1])
   );
   const filtered = list.filter(
     (r) => (!filterDay || r.day === filterDay) && (!filterDoctor || r.doctor_id === filterDoctor)
   );
+  const allFilteredSelected = filtered.length > 0 && filtered.every((r) => selected.includes(r.id));
+
+  const toggleAllFiltered = () => {
+    if (allFilteredSelected) {
+      const ids = new Set(filtered.map((r) => r.id));
+      setSelected((prev) => prev.filter((id) => !ids.has(id)));
+    } else {
+      setSelected((prev) => Array.from(new Set([...prev, ...filtered.map((r) => r.id)])));
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -241,7 +296,14 @@ export default function JadwalPanel() {
             <p className="text-gray-400 text-xs mt-0.5">{list.length} jadwal praktik</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={filterDay} onChange={(e) => setFilterDay(e.target.value)} className={`${inputClass} w-auto`}>
+            <select
+              value={filterDay}
+              onChange={(e) => {
+                setFilterDay(e.target.value);
+                setSelected([]);
+              }}
+              className={`${inputClass} w-auto`}
+            >
               <option value="">Semua Hari</option>
               {HARI.map((d) => (
                 <option key={d} value={d}>
@@ -251,7 +313,10 @@ export default function JadwalPanel() {
             </select>
             <select
               value={filterDoctor}
-              onChange={(e) => setFilterDoctor(e.target.value)}
+              onChange={(e) => {
+                setFilterDoctor(e.target.value);
+                setSelected([]);
+              }}
               className={`${inputClass} w-auto`}
             >
               <option value="">Semua Dokter</option>
@@ -274,10 +339,65 @@ export default function JadwalPanel() {
             )}
           </div>
         </div>
+        {selected.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-cusblue/5 px-5 py-3 animate-slide-down">
+            <span className="text-sm font-semibold text-gray-700">{selected.length} jadwal dipilih</span>
+            <select
+              value={bulkStatus}
+              onChange={(e) => setBulkStatus(e.target.value as StatusPraktik | "")}
+              disabled={busy}
+              aria-label="Pilih status praktik untuk jadwal terpilih"
+              className={`${inputClass} w-auto py-1.5`}
+            >
+              <option value="">Pilih status...</option>
+              {STATUS_PRAKTIK.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={bulkUpdateStatus}
+              disabled={busy || !bulkStatus}
+              className={`bg-cusblue text-white rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40 hover:bg-cusblue/90 ${btnClass}`}
+            >
+              Update Status
+            </button>
+            <button
+              type="button"
+              onClick={bulkDelete}
+              disabled={busy}
+              className={`border border-red-200 text-red-600 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40 hover:bg-red-50 ${btnClass}`}
+            >
+              Hapus Terpilih
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSelected([]);
+                setBulkStatus("");
+              }}
+              className="ml-auto text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+            >
+              Batal pilih
+            </button>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="text-gray-400 text-xs uppercase border-b border-gray-100 bg-gray-50/60">
               <tr>
+                <th className="w-10 px-5 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allFilteredSelected}
+                    onChange={toggleAllFiltered}
+                    disabled={filtered.length === 0}
+                    aria-label="Pilih semua jadwal"
+                    className="h-4 w-4 accent-cusblue align-middle"
+                  />
+                </th>
                 <th className="px-5 py-3 font-semibold">Hari</th>
                 <th className="px-5 py-3 font-semibold">Dokter</th>
                 <th className="px-5 py-3 font-semibold">Poliklinik</th>
@@ -290,22 +410,35 @@ export default function JadwalPanel() {
             <tbody className="divide-y divide-gray-50">
               {!ready && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
+                  <td colSpan={8} className="px-5 py-12 text-center text-gray-400">
                     Memuat jadwal...
                   </td>
                 </tr>
               )}
               {ready && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
+                  <td colSpan={8} className="px-5 py-12 text-center text-gray-400">
                     Belum ada jadwal.
                   </td>
                 </tr>
               )}
               {filtered.map((row) => {
                 const status = STATUS_PRAKTIK.find((s) => s.value === row.status) ?? STATUS_PRAKTIK[0];
+                const isSelected = selected.includes(row.id);
                 return (
-                <tr key={row.id} className="transition-colors duration-150 hover:bg-gray-50/70">
+                <tr
+                  key={row.id}
+                  className={`transition-colors duration-150 hover:bg-gray-50/70 ${isSelected ? "bg-cusblue/5" : ""}`}
+                >
+                  <td className="px-5 py-4">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelect(row.id)}
+                      aria-label={`Pilih jadwal ${row.doctor_name} ${row.day}`}
+                      className="h-4 w-4 accent-cusblue"
+                    />
+                  </td>
                   <td className="px-5 py-4">
                     <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-cusblue/10 text-cusblue">
                       {row.day}
