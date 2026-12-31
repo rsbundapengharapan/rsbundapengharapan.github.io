@@ -8,6 +8,7 @@ import {
   HiOutlineHome,
   HiOutlineCalendarDays,
   HiOutlineNewspaper,
+  HiOutlineBriefcase,
   HiOutlinePhone,
   HiOutlineBuildingOffice2,
   HiOutlineBars3,
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Beranda", icon: HiOutlineHome },
   { href: "/schedule", label: "Jadwal", icon: HiOutlineCalendarDays },
   { href: "/berita", label: "Berita", icon: HiOutlineNewspaper },
+  { href: "/lowongan", label: "Lowongan", icon: HiOutlineBriefcase },
   { href: "/#call-section", label: "Kontak", icon: HiOutlinePhone },
   { href: "/about", label: "Tentang", icon: HiOutlineBuildingOffice2 },
 ];
@@ -46,12 +48,14 @@ export default function Navbar() {
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     setMenuOpen(false);
-    if (href.startsWith("/#") && pathname === "/") {
-      e.preventDefault();
+    if (href.startsWith("/#")) {
       const id = href.slice(2);
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-      window.history.replaceState(null, "", `#${id}`);
-      setActiveHash(`#${id}`);
+      if (pathname === "/" || document.getElementById(id)) {
+        e.preventDefault();
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+        window.history.replaceState(null, "", `#${id}`);
+        setActiveHash(`#${id}`);
+      }
     }
   };
 

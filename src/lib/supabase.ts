@@ -20,6 +20,18 @@ export type Berita = {
   created_at: string;
 };
 
+export type Lowongan = {
+  id: string;
+  slug: string;
+  judul: string;
+  isi: string;
+  gambar_url: string | null;
+  instagram_url: string | null;
+  is_active: boolean;
+  published_at: string;
+  created_at: string;
+};
+
 export type Staff = {
   id: string;
   username: string;

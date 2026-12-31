@@ -7,6 +7,7 @@ import {
   HiOutlineMagnifyingGlass,
   HiOutlineArrowRightOnRectangle,
   HiOutlineNewspaper,
+  HiOutlineBriefcase,
   HiOutlineUsers,
   HiOutlineGlobeAlt,
   HiOutlinePencilSquare,
@@ -27,8 +28,10 @@ import {
   igShortcode,
   bersihkanCaption,
 } from "../../lib/supabase";
+import { compressToWebp } from "../../lib/image";
 import AkunPanel from "./AkunPanel";
 import JadwalPanel from "./JadwalPanel";
+import LowonganPanel from "./LowonganPanel";
 
 type FormState = {
   id?: string;
@@ -42,20 +45,6 @@ type FormState = {
 
 const emptyForm: FormState = { judul: "", slug: "", isi: "", gambar_url: "", instagram_url: "", is_published: false };
 
-const compressToWebp = async (blob: Blob, filename: string, maxDim = 1280, quality = 0.78) => {
-  const bitmap = await createImageBitmap(blob);
-  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas tidak tersedia");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
-  const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
-  if (!webp) throw new Error("Gagal kompres webp");
-  return new File([webp], filename, { type: "image/webp" });
-};
 const inputClass =
   "border border-gray-200 rounded-xl px-3 py-2.5 text-sm w-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50";
 
@@ -71,7 +60,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const [tab, setTab] = useState<"artikel" | "akun" | "jadwal">("artikel");
+  const [tab, setTab] = useState<"artikel" | "lowongan" | "akun" | "jadwal">("artikel");
   const [list, setList] = useState<Berita[]>([]);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<FormState | null>(null);
@@ -369,6 +358,16 @@ export default function AdminPage() {
             <HiOutlineNewspaper className="h-5 w-5" /> Artikel
           </button>
           <button
+            onClick={() => setTab("lowongan")}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[.98] ${
+              tab === "lowongan"
+                ? "bg-cusblue text-white shadow-md shadow-cusblue/20"
+                : "text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            <HiOutlineBriefcase className="h-5 w-5" /> Lowongan
+          </button>
+          <button
             onClick={() => setTab("jadwal")}
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[.98] ${
               tab === "jadwal"
@@ -427,9 +426,11 @@ export default function AdminPage() {
               <h1 className="text-gray-900 text-lg font-bold leading-tight">
                 {tab === "artikel"
                   ? "Dashboard Artikel"
-                  : tab === "jadwal"
-                    ? "Jadwal Dokter"
-                    : "Kelola Akun"}
+                  : tab === "lowongan"
+                    ? "Lowongan Pekerjaan"
+                    : tab === "jadwal"
+                      ? "Jadwal Dokter"
+                      : "Kelola Akun"}
               </h1>
               <p className="text-gray-400 text-xs">
                 Selamat datang, {profile.username} &middot; {profile.role === "admin" ? "Admin" : "Petugas"}
@@ -442,6 +443,12 @@ export default function AdminPage() {
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 active:scale-95 ${tab === "artikel" ? "bg-cusblue text-white shadow-md shadow-cusblue/20" : "bg-white border text-gray-600"}`}
             >
               Artikel
+            </button>
+            <button
+              onClick={() => setTab("lowongan")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 active:scale-95 ${tab === "lowongan" ? "bg-cusblue text-white shadow-md shadow-cusblue/20" : "bg-white border text-gray-600"}`}
+            >
+              Lowongan
             </button>
             <button
               onClick={() => setTab("jadwal")}
@@ -474,7 +481,9 @@ export default function AdminPage() {
           )}
 
           <div key={tab} className="animate-slide-up space-y-6">
-          {tab === "jadwal" ? (
+          {tab === "lowongan" ? (
+            <LowonganPanel />
+          ) : tab === "jadwal" ? (
             <JadwalPanel />
           ) : tab === "akun" && profile.role === "admin" ? (
             <AkunPanel currentUserId={profile.id} />
