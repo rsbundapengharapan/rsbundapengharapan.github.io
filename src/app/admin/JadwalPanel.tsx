@@ -39,6 +39,7 @@ export default function JadwalPanel() {
   const [list, setList] = useState<Jadwal[]>([]);
   const [form, setForm] = useState<FormState | null>(null);
   const [filterDay, setFilterDay] = useState("");
+  const [filterDoctor, setFilterDoctor] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -102,7 +103,12 @@ export default function JadwalPanel() {
     }
   };
 
-  const filtered = filterDay ? list.filter((r) => r.day === filterDay) : list;
+  const doctors = Array.from(new Map(list.map((r) => [r.doctor_id, r.doctor_name])).entries()).sort((a, b) =>
+    a[1].localeCompare(b[1])
+  );
+  const filtered = list.filter(
+    (r) => (!filterDay || r.day === filterDay) && (!filterDoctor || r.doctor_id === filterDoctor)
+  );
 
   return (
     <div className="space-y-6">
@@ -235,6 +241,18 @@ export default function JadwalPanel() {
               {HARI.map((d) => (
                 <option key={d} value={d}>
                   {d}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterDoctor}
+              onChange={(e) => setFilterDoctor(e.target.value)}
+              className={`${inputClass} w-auto`}
+            >
+              <option value="">Semua Dokter</option>
+              {doctors.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
                 </option>
               ))}
             </select>
