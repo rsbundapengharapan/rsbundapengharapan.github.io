@@ -3,9 +3,6 @@ import {
   HiOutlineIdentification,
   HiOutlineTruck,
   HiOutlineChatBubbleLeftRight,
-  HiOutlineClock,
-  HiOutlineSun,
-  HiOutlineMoon,
 } from "react-icons/hi2";
 import { FaInstagram } from "react-icons/fa6";
 
@@ -55,29 +52,15 @@ export default function Location() {
           </a>
         </div>
 
-        <div className="border-t border-gray-100 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-          <h2 className="flex items-center gap-2.5 text-xl font-bold text-gray-900">
-            <HiOutlineClock className="h-5 w-5 text-cusblue" />
-            Jam Besuk
-          </h2>
-          <p className="mt-1 text-sm text-gray-500">Pasien rawat inap</p>
-
-          <dl className="mt-5 space-y-3.5 text-sm">
-            <div className="flex items-center justify-between gap-4">
-              <dt className="flex items-center gap-2 text-gray-600">
-                <HiOutlineSun className="h-4 w-4 text-amber-500" />
-                Sesi siang
-              </dt>
-              <dd className="font-semibold tabular-nums text-gray-900">12.00 – 14.00 WIT</dd>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <dt className="flex items-center gap-2 text-gray-600">
-                <HiOutlineMoon className="h-4 w-4 text-cusblue" />
-                Sesi sore/malam
-              </dt>
-              <dd className="font-semibold tabular-nums text-gray-900">17.00 – 21.00 WIT</dd>
-            </div>
-          </dl>
+        <div className="relative min-h-[280px] overflow-hidden rounded-2xl border border-gray-100 bg-cuswhite lg:min-h-0">
+          <iframe
+            src="https://www.google.com/maps?q=RS+Bunda+Pengharapan+Merauke&z=16&hl=id&output=embed"
+            title="Lokasi RS Bunda Pengharapan di Google Maps"
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute left-0 top-0 h-[calc(100%+19px)] w-full border-0"
+          />
         </div>
       </div>
     </section>
