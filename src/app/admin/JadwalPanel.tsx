@@ -28,7 +28,9 @@ const emptyForm: FormState = {
 };
 
 const inputClass =
-  "border border-gray-200 rounded-xl px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-cusblue/25";
+  "border border-gray-200 rounded-xl px-3 py-2 text-sm w-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cusblue/25";
+
+const btnClass = "transition-all duration-200 active:scale-95 disabled:active:scale-100";
 
 const sortJadwal = (a: Jadwal, b: Jadwal) =>
   HARI.indexOf(a.day) - HARI.indexOf(b.day) ||
@@ -113,16 +115,19 @@ export default function JadwalPanel() {
   return (
     <div className="space-y-6">
       {message && (
-        <div className="bg-white border-l-4 border-cusblue rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm">
+        <div
+          key={message}
+          className="bg-white border-l-4 border-cusblue rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm animate-slide-down"
+        >
           {message}
         </div>
       )}
 
       {form && (
-        <form onSubmit={save} className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+        <form onSubmit={save} className="bg-white rounded-2xl p-6 shadow-sm space-y-4 animate-slide-down">
           <div className="flex items-center justify-between">
             <h2 className="text-gray-900 font-bold">{form.id ? "Edit Jadwal Dokter" : "Tambah Jadwal Dokter"}</h2>
-            <button type="button" onClick={() => setForm(null)} className="text-sm text-gray-500 hover:text-gray-800">
+            <button type="button" onClick={() => setForm(null)} className="text-sm text-gray-500 hover:text-gray-800 transition-colors duration-200">
               Tutup
             </button>
           </div>
@@ -218,11 +223,11 @@ export default function JadwalPanel() {
           <div className="flex gap-2">
             <button
               disabled={busy}
-              className="bg-cusblue text-white rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90"
+              className={`bg-cusblue text-white rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90 hover:shadow-lg hover:shadow-cusblue/20 ${btnClass}`}
             >
               {busy ? "Menyimpan..." : "Simpan Jadwal"}
             </button>
-            <button type="button" onClick={() => setForm(null)} className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            <button type="button" onClick={() => setForm(null)} className={`border border-gray-200 rounded-xl px-4 py-2.5 text-sm hover:bg-gray-50 ${btnClass}`}>
               Batal
             </button>
           </div>
@@ -262,7 +267,7 @@ export default function JadwalPanel() {
                   setForm(emptyForm);
                   setMessage("");
                 }}
-                className="inline-flex items-center gap-1.5 bg-cusblue text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/90"
+                className={`inline-flex items-center gap-1.5 bg-cusblue text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/90 hover:shadow-lg hover:shadow-cusblue/20 ${btnClass}`}
               >
                 <HiOutlinePlus className="h-4 w-4" /> Tambah Jadwal
               </button>
@@ -300,7 +305,7 @@ export default function JadwalPanel() {
               {filtered.map((row) => {
                 const status = STATUS_PRAKTIK.find((s) => s.value === row.status) ?? STATUS_PRAKTIK[0];
                 return (
-                <tr key={row.id} className="hover:bg-gray-50/50">
+                <tr key={row.id} className="transition-colors duration-150 hover:bg-gray-50/70">
                   <td className="px-5 py-4">
                     <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-cusblue/10 text-cusblue">
                       {row.day}
@@ -339,14 +344,14 @@ export default function JadwalPanel() {
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         title="Edit"
-                        className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600"
+                        className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600 transition-all duration-200 active:scale-90"
                       >
                         <HiOutlinePencilSquare className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => hapus(row)}
                         title="Hapus"
-                        className="inline-flex items-center gap-1 border border-red-100 text-red-600 rounded-lg px-2.5 py-1.5 hover:bg-red-50"
+                        className="inline-flex items-center gap-1 border border-red-100 text-red-600 rounded-lg px-2.5 py-1.5 hover:bg-red-50 transition-all duration-200 active:scale-90"
                       >
                         <HiOutlineTrash className="h-4 w-4" />
                       </button>

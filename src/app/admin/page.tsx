@@ -57,7 +57,9 @@ const compressToWebp = async (blob: Blob, filename: string, maxDim = 1280, quali
   return new File([webp], filename, { type: "image/webp" });
 };
 const inputClass =
-  "border border-gray-200 rounded-xl px-3 py-2.5 text-sm w-full focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50";
+  "border border-gray-200 rounded-xl px-3 py-2.5 text-sm w-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50";
+
+const btnClass = "transition-all duration-200 active:scale-95 disabled:active:scale-100";
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
@@ -280,7 +282,7 @@ export default function AdminPage() {
       <main className="min-h-screen bg-[#EEF1F5] font-avenir flex items-center justify-center p-4">
         <form
           onSubmit={login}
-          className="w-full max-w-sm bg-white rounded-3xl shadow-sm p-8 space-y-5"
+          className="w-full max-w-sm bg-white rounded-3xl shadow-sm p-8 space-y-5 animate-slide-up"
         >
           <div className="text-center space-y-2">
             <img src="/logo.png" alt="RS Bunda Pengharapan" className="h-16 w-16 mx-auto" />
@@ -311,11 +313,11 @@ export default function AdminPage() {
             />
           </div>
           {loginError && (
-            <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{loginError}</p>
+            <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2 animate-shake">{loginError}</p>
           )}
           <button
             disabled={busy}
-            className="w-full bg-cusblue text-white rounded-xl px-3 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90 transition-colors"
+            className={`w-full bg-cusblue text-white rounded-xl px-3 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90 hover:shadow-lg hover:shadow-cusblue/20 ${btnClass}`}
           >
             {busy ? "Memproses..." : "Masuk"}
           </button>
@@ -327,11 +329,11 @@ export default function AdminPage() {
   if (!profile) {
     return (
       <main className="min-h-screen bg-[#EEF1F5] font-avenir flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-sm p-8 text-center space-y-4 max-w-md">
+        <div className="bg-white rounded-3xl shadow-sm p-8 text-center space-y-4 max-w-md animate-slide-up">
           <p className="text-gray-600 text-sm">{message || "Memuat profil..."}</p>
           <button
             onClick={logout}
-            className="inline-flex items-center gap-2 border rounded-xl px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            className={`inline-flex items-center gap-2 border rounded-xl px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 ${btnClass}`}
           >
             <HiOutlineArrowRightOnRectangle className="h-4 w-4" /> Logout
           </button>
@@ -358,9 +360,9 @@ export default function AdminPage() {
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Menu</p>
           <button
             onClick={() => setTab("artikel")}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[.98] ${
               tab === "artikel"
-                ? "bg-cusblue text-white shadow-sm"
+                ? "bg-cusblue text-white shadow-md shadow-cusblue/20"
                 : "text-gray-600 hover:bg-gray-50"
             }`}
           >
@@ -368,9 +370,9 @@ export default function AdminPage() {
           </button>
           <button
             onClick={() => setTab("jadwal")}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[.98] ${
               tab === "jadwal"
-                ? "bg-cusblue text-white shadow-sm"
+                ? "bg-cusblue text-white shadow-md shadow-cusblue/20"
                 : "text-gray-600 hover:bg-gray-50"
             }`}
           >
@@ -379,9 +381,9 @@ export default function AdminPage() {
           {profile.role === "admin" && (
             <button
               onClick={() => setTab("akun")}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[.98] ${
                 tab === "akun"
-                  ? "bg-cusblue text-white shadow-sm"
+                  ? "bg-cusblue text-white shadow-md shadow-cusblue/20"
                   : "text-gray-600 hover:bg-gray-50"
               }`}
             >
@@ -393,7 +395,7 @@ export default function AdminPage() {
         <div className="mt-auto space-y-2">
           <a
             href="/"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all duration-200 active:scale-[.98]"
           >
             <HiOutlineGlobeAlt className="h-5 w-5" /> Lihat Website
           </a>
@@ -408,7 +410,7 @@ export default function AdminPage() {
             <button
               onClick={logout}
               title="Logout"
-              className="text-gray-400 hover:text-red-600 p-1"
+              className="text-gray-400 hover:text-red-600 p-1 transition-colors duration-200 active:scale-90"
             >
               <HiOutlineArrowRightOnRectangle className="h-5 w-5" />
             </button>
@@ -437,37 +439,41 @@ export default function AdminPage() {
           <div className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => setTab("artikel")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "artikel" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 active:scale-95 ${tab === "artikel" ? "bg-cusblue text-white shadow-md shadow-cusblue/20" : "bg-white border text-gray-600"}`}
             >
               Artikel
             </button>
             <button
               onClick={() => setTab("jadwal")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "jadwal" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 active:scale-95 ${tab === "jadwal" ? "bg-cusblue text-white shadow-md shadow-cusblue/20" : "bg-white border text-gray-600"}`}
             >
               Jadwal
             </button>
             {profile.role === "admin" && (
               <button
                 onClick={() => setTab("akun")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab === "akun" ? "bg-cusblue text-white" : "bg-white border text-gray-600"}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 active:scale-95 ${tab === "akun" ? "bg-cusblue text-white shadow-md shadow-cusblue/20" : "bg-white border text-gray-600"}`}
               >
                 Akun
               </button>
             )}
-            <button onClick={logout} className="p-2 text-gray-500 hover:text-red-600 border rounded-lg">
+            <button onClick={logout} className="p-2 text-gray-500 hover:text-red-600 border rounded-lg transition-colors duration-200 active:scale-90">
               <HiOutlineArrowRightOnRectangle className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <div className="p-5 sm:p-8 space-y-6">
+        <div className="p-5 sm:p-8">
           {message && (
-            <div className="bg-white border-l-4 border-cusblue rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm">
+            <div
+              key={message}
+              className="bg-white border-l-4 border-cusblue rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm animate-slide-down mb-6"
+            >
               {message}
             </div>
           )}
 
+          <div key={tab} className="animate-slide-up space-y-6">
           {tab === "jadwal" ? (
             <JadwalPanel />
           ) : tab === "akun" && profile.role === "admin" ? (
@@ -476,8 +482,12 @@ export default function AdminPage() {
             <>
               {/* Statistik */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {stats.map((s) => (
-                  <div key={s.label} className="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-4">
+                {stats.map((s, i) => (
+                  <div
+                    key={s.label}
+                    style={{ animationDelay: `${i * 60}ms` }}
+                    className="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-4 animate-slide-up transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  >
                     <div className={`h-11 w-11 rounded-xl flex items-center justify-center ${s.iconBg}`}>
                       {s.icon}
                     </div>
@@ -491,7 +501,7 @@ export default function AdminPage() {
 
               {/* Form artikel */}
               {form && (
-                <form onSubmit={saveBerita} className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+                <form onSubmit={saveBerita} className="bg-white rounded-2xl p-6 shadow-sm space-y-4 animate-slide-down">
                   <div className="flex items-center justify-between">
                     <h2 className="text-gray-900 font-bold">{form.id ? "Edit Berita" : "Tulis Berita Baru"}</h2>
                     <button
@@ -500,7 +510,7 @@ export default function AdminPage() {
                         setForm(null);
                         setFile(null);
                       }}
-                      className="text-sm text-gray-500 hover:text-gray-800"
+                      className="text-sm text-gray-500 hover:text-gray-800 transition-colors duration-200"
                     >
                       Tutup
                     </button>
@@ -540,7 +550,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={tarikIg}
                         disabled={busy}
-                        className="shrink-0 border border-cusblue text-cusblue rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/5 disabled:opacity-50"
+                        className={`shrink-0 border border-cusblue text-cusblue rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/5 disabled:opacity-50 ${btnClass}`}
                       >
                         {busy ? "Menarik..." : "Tarik Caption"}
                       </button>
@@ -590,7 +600,7 @@ export default function AdminPage() {
                   <div className="flex gap-2">
                     <button
                       disabled={busy}
-                      className="bg-cusblue text-white rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90"
+                      className={`bg-cusblue text-white rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90 hover:shadow-lg hover:shadow-cusblue/20 ${btnClass}`}
                     >
                       {busy ? "Menyimpan..." : "Simpan Berita"}
                     </button>
@@ -600,7 +610,7 @@ export default function AdminPage() {
                         setForm(null);
                         setFile(null);
                       }}
-                      className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm"
+                      className={`border border-gray-200 rounded-xl px-4 py-2.5 text-sm hover:bg-gray-50 ${btnClass}`}
                     >
                       Batal
                     </button>
@@ -632,7 +642,7 @@ export default function AdminPage() {
                           setFile(null);
                           setMessage("");
                         }}
-                        className="inline-flex items-center gap-1.5 bg-cusblue text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/90 shrink-0"
+                        className={`inline-flex items-center gap-1.5 bg-cusblue text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-cusblue/90 hover:shadow-lg hover:shadow-cusblue/20 shrink-0 ${btnClass}`}
                       >
                         <HiOutlinePlus className="h-4 w-4" /> Tulis Berita
                       </button>
@@ -660,7 +670,7 @@ export default function AdminPage() {
                         </tr>
                       )}
                       {filtered.map((berita) => (
-                        <tr key={berita.id} className="hover:bg-gray-50/50">
+                        <tr key={berita.id} className="transition-colors duration-150 hover:bg-gray-50/70">
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
                               {berita.gambar_url ? (
@@ -705,7 +715,7 @@ export default function AdminPage() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title="Lihat di website"
-                                  className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600"
+                                  className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600 transition-all duration-200 active:scale-90"
                                 >
                                   <HiOutlineEye className="h-4 w-4" />
                                 </a>
@@ -726,14 +736,14 @@ export default function AdminPage() {
                                   window.scrollTo({ top: 0, behavior: "smooth" });
                                 }}
                                 title="Edit"
-                                className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600"
+                                className="inline-flex items-center gap-1 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 text-gray-600 transition-all duration-200 active:scale-90"
                               >
                                 <HiOutlinePencilSquare className="h-4 w-4" />
                               </button>
                               <button
                                 onClick={() => deleteBerita(berita)}
                                 title="Hapus"
-                                className="inline-flex items-center gap-1 border border-red-100 text-red-600 rounded-lg px-2.5 py-1.5 hover:bg-red-50"
+                                className="inline-flex items-center gap-1 border border-red-100 text-red-600 rounded-lg px-2.5 py-1.5 hover:bg-red-50 transition-all duration-200 active:scale-90"
                               >
                                 <HiOutlineTrash className="h-4 w-4" />
                               </button>
@@ -747,6 +757,7 @@ export default function AdminPage() {
               </div>
             </>
           )}
+          </div>
         </div>
       </div>
     </main>

@@ -68,7 +68,7 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
 
   return (
     <div className="space-y-4">
-      <form onSubmit={createUser} className="bg-white rounded-3xl p-6 space-y-3">
+      <form onSubmit={createUser} className="bg-white rounded-3xl p-6 space-y-3 animate-slide-down">
         <h2 className="text-gray-900 font-bold">Tambah Akun Staff</h2>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input
@@ -76,7 +76,7 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Username"
             required
-            className="border rounded-xl px-3 py-2 text-sm"
+            className="border rounded-xl px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50"
           />
           <input
             value={password}
@@ -84,28 +84,32 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
             placeholder="Password (min. 6)"
             type="text"
             required
-            className="border rounded-xl px-3 py-2 text-sm"
+            className="border rounded-xl px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50"
           />
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as "petugas" | "admin")}
-            className="border rounded-xl px-3 py-2 text-sm"
+            className="border rounded-xl px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cusblue/25 focus:border-cusblue/50"
           >
             <option value="petugas">Petugas (CRUD artikel)</option>
             <option value="admin">Admin (kelola akun)</option>
           </select>
           <button
             disabled={busy}
-            className="bg-cusblue text-white rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50"
+            className="bg-cusblue text-white rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50 hover:bg-cusblue/90 hover:shadow-lg hover:shadow-cusblue/20 transition-all duration-200 active:scale-95 disabled:active:scale-100"
           >
             Tambah Akun
           </button>
         </div>
       </form>
 
-      {message && <p className="text-sm text-gray-600 px-2">{message}</p>}
+      {message && (
+        <p key={message} className="text-sm text-gray-600 px-2 animate-fade-in">
+          {message}
+        </p>
+      )}
 
-      <div className="bg-white rounded-3xl overflow-x-auto">
+      <div className="bg-white rounded-3xl overflow-x-auto animate-slide-up">
         <table className="w-full text-sm text-left">
           <thead className="text-gray-500 border-b">
             <tr>
@@ -116,7 +120,7 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
           </thead>
           <tbody>
             {users.map((user) => (
-              <tr key={user.id} className="border-b last:border-0">
+              <tr key={user.id} className="border-b last:border-0 transition-colors duration-150 hover:bg-gray-50/60">
                 <td className="p-4 font-semibold text-gray-800">{user.username}</td>
                 <td className="p-4">
                   <select
@@ -133,7 +137,7 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
                   <button
                     onClick={() => resetPassword(user)}
                     disabled={busy}
-                    className="border rounded-lg px-3 py-1 hover:bg-gray-50"
+                    className="border rounded-lg px-3 py-1 hover:bg-gray-50 transition-all duration-200 active:scale-95"
                   >
                     Reset Password
                   </button>
@@ -141,7 +145,7 @@ export default function AkunPanel({ currentUserId }: { currentUserId: string }) 
                     <button
                       onClick={() => deleteUser(user)}
                       disabled={busy}
-                      className="border border-red-200 text-red-600 rounded-lg px-3 py-1 hover:bg-red-50"
+                      className="border border-red-200 text-red-600 rounded-lg px-3 py-1 hover:bg-red-50 transition-all duration-200 active:scale-95"
                     >
                       Hapus
                     </button>
