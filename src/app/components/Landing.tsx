@@ -8,6 +8,7 @@ import {
   HiOutlineArrowUpRight,
   HiOutlinePhone,
 } from "react-icons/hi2";
+import { FaQuoteLeft } from "react-icons/fa6";
 
 const SLIDES = [
   { image: "/images/rsbp-front.webp", alt: "Tampak depan RS Bunda Pengharapan Merauke" },
@@ -87,11 +88,11 @@ export default function Landing() {
                 aria-current={index === currentSlide}
                 className="group flex h-7 w-8 items-center"
               >
-                <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/60 transition-colors group-hover:bg-white/80">
+                <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-cusblue/30 transition-colors group-hover:bg-cusblue/50">
                   {index === currentSlide && (
                     <span
                       key={`progress-${progressKey}-${index}`}
-                      className="block h-full w-full origin-left rounded-full bg-gray-900"
+                      className="block h-full w-full origin-left rounded-full bg-cusblue"
                       style={{ animation: "progress-fill 5000ms linear forwards" }}
                     />
                   )}
@@ -101,7 +102,11 @@ export default function Landing() {
           </div>
 
           <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
-            <h1 className="max-w-xl text-balance text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
+            <FaQuoteLeft className="mb-3 h-8 w-8 text-cusblue" aria-hidden="true" />
+            <h1
+              className="max-w-xl text-balance text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl"
+              style={{ textShadow: "0 4px 14px rgba(43, 101, 174, 0.7)" }}
+            >
               Kasih yang Menyembuhkan
             </h1>
             <p className="mt-3 max-w-lg text-pretty text-sm leading-relaxed text-gray-700 sm:text-base">
