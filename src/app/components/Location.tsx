@@ -1,54 +1,85 @@
-import { FaMapMarkerAlt, FaClock, FaClipboardList, FaAmbulance, FaCommentDots, FaInstagram, FaSun, FaMoon } from "react-icons/fa";
+import {
+  HiOutlineMapPin,
+  HiOutlineIdentification,
+  HiOutlineTruck,
+  HiOutlineChatBubbleLeftRight,
+  HiOutlineClock,
+  HiOutlineSun,
+  HiOutlineMoon,
+} from "react-icons/hi2";
+import { FaInstagram } from "react-icons/fa6";
+
+const CONTACTS = [
+  { label: "Admisi / Pendaftaran", value: "0813-4301-1641", href: "tel:+6281343011641", icon: HiOutlineIdentification },
+  { label: "Ambulans", value: "0812-8667-8343", href: "tel:+6281286678343", icon: HiOutlineTruck },
+  { label: "Layanan Pengaduan", value: "0821-9931-3962", href: "tel:+6282199313962", icon: HiOutlineChatBubbleLeftRight },
+];
 
 export default function Location() {
-    return (
-        <div id="location-section" className="p-4 bg-white">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 lg:p-10 rounded-3xl">
-                <div>
-                    <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">
-                        <FaMapMarkerAlt className="text-gray-900 h-5 w-5" /> Lokasi & Kontak Darurat
-                    </h2>
-                    <p className="text-gray-500 mt-2">Jika Anda membutuhkan penanganan medis segera atau ingin melakukan pendaftaran, berikut adalah detail kontak resmi yang dapat dihubungi:</p>
-                    <ul className="text-gray-700 mt-4 space-y-3">
-                        <li className="flex items-start gap-2">
-                            <FaMapMarkerAlt className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                            <span><span className="font-semibold">Alamat:</span> Jl. Tujuh Wali-Wali, Kamundu, RT.20/RW.04, Kec. Merauke, Kabupaten Merauke, Papua Selatan 99616.</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <FaClipboardList className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                            <span><span className="font-semibold">Nomor Admisi / Pendaftaran:</span> 0813-4301-1641</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <FaAmbulance className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                            <span><span className="font-semibold">Nomor Ambulans:</span> 0812-8667-8343</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <FaCommentDots className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                            <span><span className="font-semibold">Layanan Pengaduan:</span> 0821-9931-3962</span>
-                        </li>
-                    </ul>
-                    <p className="text-gray-600 mt-4 flex items-start gap-2">
-                        <FaInstagram className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                        <span><span className="font-semibold">Informasi Media Sosial:</span> Anda juga bisa memantau pembaruan fasilitas dan pengumuman terbaru di akun resmi Instagram RS Bunda Pengharapan.</span>
-                    </p>
-                </div>
-                <div>
-                    <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">
-                        <FaClock className="text-gray-900 h-5 w-5" /> Jam Besuk Pasien Rawat Inap
-                    </h2>
-                    <p className="text-gray-500 mt-2">Untuk menjaga kenyamanan serta proses pemulihan pasien, RS Bunda Pengharapan menerapkan aturan jam kunjung yang ketat bagi para pembesuk:</p>
-                    <ul className="text-gray-700 mt-4 space-y-3">
-                        <li className="flex items-start gap-2">
-                            <FaSun className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                            <span><span className="font-semibold">Sesi Siang:</span> Pukul 12.00 – 14.00 WIT</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <FaMoon className="text-gray-900 h-4 w-4 mt-1 shrink-0" />
-                            <span><span className="font-semibold">Sesi Sore/Malam:</span> Pukul 17.00 – 21.00 WIT</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+  return (
+    <section id="location-section" className="px-4 py-4 sm:px-6 lg:px-8">
+      <div className="grid gap-8 rounded-3xl border border-gray-100 bg-white p-6 sm:p-8 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:p-10">
+        <div>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-gray-900">
+            <HiOutlineMapPin className="h-5 w-5 text-cusblue" />
+            Lokasi &amp; Kontak
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-gray-600">
+            Jl. Tujuh Wali-Wali, Kamundu, RT.20/RW.04, Kec. Merauke, Kabupaten Merauke, Papua Selatan 99616.
+          </p>
+
+          <dl className="mt-4 divide-y divide-gray-100 text-sm">
+            {CONTACTS.map(({ label, value, href, icon: Icon }) => (
+              <div key={label} className="flex items-center justify-between gap-4 py-3">
+                <dt className="flex items-center gap-2 text-gray-600">
+                  <Icon className="h-4 w-4 shrink-0 text-cusblue" />
+                  {label}
+                </dt>
+                <dd className="shrink-0">
+                  <a href={href} className="font-semibold tabular-nums text-gray-900 transition-colors hover:text-cusblue">
+                    {value}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <a
+            href="https://www.instagram.com/rsbundapengharapan/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-cusblue hover:underline"
+          >
+            <FaInstagram className="h-4 w-4" />
+            Instagram @rsbundapengharapan
+          </a>
         </div>
-    );
+
+        <div className="border-t border-gray-100 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-gray-900">
+            <HiOutlineClock className="h-5 w-5 text-cusblue" />
+            Jam Besuk
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">Pasien rawat inap</p>
+
+          <dl className="mt-5 space-y-3.5 text-sm">
+            <div className="flex items-center justify-between gap-4">
+              <dt className="flex items-center gap-2 text-gray-600">
+                <HiOutlineSun className="h-4 w-4 text-amber-500" />
+                Sesi siang
+              </dt>
+              <dd className="font-semibold tabular-nums text-gray-900">12.00 – 14.00 WIT</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="flex items-center gap-2 text-gray-600">
+                <HiOutlineMoon className="h-4 w-4 text-cusblue" />
+                Sesi sore/malam
+              </dt>
+              <dd className="font-semibold tabular-nums text-gray-900">17.00 – 21.00 WIT</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
 }

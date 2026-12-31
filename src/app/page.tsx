@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import Navbar from "./components/Navbar";
 import Landing from "./components/Landing";
@@ -10,7 +10,7 @@ import Footer from "./components/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen max-w-7xl mx-auto bg-cuswhite rounded-3xl m-2 font-avenir">
+    <main className="mx-auto my-2 min-h-screen w-[calc(100%-1rem)] max-w-7xl rounded-3xl bg-cuswhite font-avenir sm:my-4 sm:w-[calc(100%-2rem)]">
       <Navbar />
       <Landing />
       <Info />
@@ -19,5 +19,5 @@ export default function Home() {
       <Call />
       <Footer />
     </main>
-  )
+  );
 }

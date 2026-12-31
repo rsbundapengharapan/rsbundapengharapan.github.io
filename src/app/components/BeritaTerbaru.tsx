@@ -1,64 +1,87 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { HiOutlineArrowRight } from "react-icons/hi2";
 import { supabase, supabaseReady, Berita, formatTanggal } from "../../lib/supabase";
 
 export default function BeritaTerbaru() {
-  const router = useRouter();
-  const [list, setList] = useState<Berita[]>([]);
+  const [list, setList] = useState<Berita[] | null>(null);
 
   useEffect(() => {
-    if (!supabaseReady) return;
+    if (!supabaseReady) {
+      setList([]);
+      return;
+    }
+    let cancelled = false;
     supabase
       .from("berita")
       .select("id, slug, judul, isi, gambar_url, published_at")
       .eq("is_published", true)
       .order("published_at", { ascending: false })
       .limit(3)
-      .then(({ data }) => setList((data as Berita[]) ?? []));
+      .then(({ data }) => {
+        if (!cancelled) setList((data as Berita[]) ?? []);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  if (list.length === 0) return null;
+  if (list && list.length === 0) return null;
 
   return (
-    <div className="p-4">
-      <div className="bg-white rounded-3xl p-6 sm:p-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-gray-900 text-xl font-bold">Berita Terbaru</h2>
-            <p className="text-gray-500 text-sm mt-1">Info dan kabar terbaru dari RS Bunda Pengharapan</p>
-          </div>
-          <button
-            onClick={() => router.push("/berita")}
-            className="text-sm font-semibold text-cusblue hover:underline shrink-0"
-          >
-            Lihat semua &rarr;
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {list.map((berita) => (
-            <button
-              key={berita.id}
-              onClick={() => router.push(`/berita?slug=${berita.slug}`)}
-              className="text-left rounded-3xl overflow-hidden bg-cuswhite hover:shadow-lg transition-shadow"
-            >
-              {berita.gambar_url ? (
-                <img src={berita.gambar_url} alt={berita.judul} className="w-full h-40 object-cover" />
-              ) : (
-                <div className="w-full h-40 bg-cusblue/10 flex items-center justify-center text-cusblue font-bold text-sm">
-                  RS Bunda Pengharapan
-                </div>
-              )}
-              <div className="p-4">
-                <p className="text-gray-500 text-xs">{formatTanggal(berita.published_at)}</p>
-                <h3 className="text-gray-900 font-bold mt-1 line-clamp-2">{berita.judul}</h3>
-                <p className="text-gray-600 text-sm mt-2 line-clamp-2">{berita.isi}</p>
-              </div>
-            </button>
-          ))}
-        </div>
+    <section className="px-4 py-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-lg font-bold text-gray-900 sm:text-xl">Berita Terbaru</h2>
+        <Link
+          href="/berita"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-cusblue transition-colors hover:bg-cusblue/5"
+        >
+          Lihat semua <HiOutlineArrowRight className="h-4 w-4" />
+        </Link>
       </div>
-    </div>
+
+      <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {list === null
+          ? [0, 1, 2].map((i) => (
+              <div key={i} className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                <div className="h-36 animate-pulse bg-gray-100" />
+                <div className="space-y-2 p-4">
+                  <div className="h-3 w-20 animate-pulse rounded-full bg-gray-100" />
+                  <div className="h-4 w-full animate-pulse rounded-full bg-gray-100" />
+                </div>
+              </div>
+            ))
+          : list.map((berita) => (
+              <Link
+                key={berita.id}
+                href={`/berita?slug=${berita.slug}`}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5"
+              >
+                <div className="relative h-36 overflow-hidden bg-cusblue/10">
+                  {berita.gambar_url ? (
+                    <img
+                      src={berita.gambar_url}
+                      alt={berita.judul}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-sm font-bold text-cusblue">
+                      RS Bunda Pengharapan
+                    </div>
+                  )}
+                </div>
+                <div className="p-4">
+                  <p className="text-xs font-medium text-gray-500">{formatTanggal(berita.published_at)}</p>
+                  <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-gray-900 transition-colors group-hover:text-cusblue">
+                    {berita.judul}
+                  </h3>
+                </div>
+              </Link>
+            ))}
+      </div>
+    </section>
   );
 }

@@ -1,12 +1,12 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-
-const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Bunda Pengharapan Hospital',
-  description: 'Kasih yang Menyembuhkan',
+  title: {
+    default: 'RS Bunda Pengharapan Merauke',
+    template: '%s | RS Bunda Pengharapan',
+  },
+  description: 'Rumah Sakit Bunda Pengharapan Merauke — pelayanan kesehatan dengan semangat kasih yang menyembuhkan.',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -25,8 +25,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
+    <html lang="id">
+      <body className="font-avenir antialiased text-gray-900 bg-[#E9EEF5]">{children}</body>
     </html>
   )
 }
