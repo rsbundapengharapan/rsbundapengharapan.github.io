@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { HiOutlinePlus, HiOutlinePencilSquare, HiOutlineTrash } from "react-icons/hi2";
-import { supabase, supabaseReady, Jadwal, HARI, slugify } from "../../lib/supabase";
+import { supabase, supabaseReady, Jadwal, HARI, STATUS_PRAKTIK, StatusPraktik, slugify } from "../../lib/supabase";
 
 type FormState = {
   id?: string;
@@ -13,7 +13,7 @@ type FormState = {
   end_time: string;
   clinic: string;
   quota: number;
-  is_holiday: boolean;
+  status: StatusPraktik;
 };
 
 const emptyForm: FormState = {
@@ -24,7 +24,7 @@ const emptyForm: FormState = {
   end_time: "14:00",
   clinic: "",
   quota: 20,
-  is_holiday: false,
+  status: "aktif",
 };
 
 const inputClass =
@@ -76,7 +76,8 @@ export default function JadwalPanel() {
       end_time: form.end_time,
       clinic: form.clinic.trim(),
       quota: Number(form.quota) || 0,
-      is_holiday: form.is_holiday,
+      status: form.status,
+      is_holiday: form.status === "libur",
     };
     const { error } = form.id
       ? await supabase.from("jadwal_dokter").update(payload).eq("id", form.id)
@@ -193,15 +194,20 @@ export default function JadwalPanel() {
                 className={inputClass}
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-700 sm:pt-6">
-              <input
-                type="checkbox"
-                checked={form.is_holiday}
-                onChange={(e) => setForm({ ...form, is_holiday: e.target.checked })}
-                className="h-4 w-4 accent-cusblue"
-              />
-              Hari libur / tidak praktik
-            </label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-gray-600">Status Praktik</label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value as StatusPraktik })}
+                className={inputClass}
+              >
+                {STATUS_PRAKTIK.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="flex gap-2">
             <button
@@ -254,25 +260,28 @@ export default function JadwalPanel() {
                 <th className="px-5 py-3 font-semibold">Poliklinik</th>
                 <th className="px-5 py-3 font-semibold">Jam</th>
                 <th className="px-5 py-3 font-semibold">Kuota</th>
+                <th className="px-5 py-3 font-semibold">Status</th>
                 <th className="px-5 py-3 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {!ready && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-gray-400">
+                  <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
                     Memuat jadwal...
                   </td>
                 </tr>
               )}
               {ready && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-gray-400">
+                  <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
                     Belum ada jadwal.
                   </td>
                 </tr>
               )}
-              {filtered.map((row) => (
+              {filtered.map((row) => {
+                const status = STATUS_PRAKTIK.find((s) => s.value === row.status) ?? STATUS_PRAKTIK[0];
+                return (
                 <tr key={row.id} className="hover:bg-gray-50/50">
                   <td className="px-5 py-4">
                     <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-cusblue/10 text-cusblue">
@@ -286,11 +295,13 @@ export default function JadwalPanel() {
                   <td className="px-5 py-4 text-gray-600">{row.clinic.replace("Poliklinik ", "")}</td>
                   <td className="px-5 py-4 text-gray-600 whitespace-nowrap">
                     {row.start_time.slice(0, 5)} - {row.end_time.slice(0, 5)}
-                    {row.is_holiday && (
-                      <span className="ml-2 text-xs text-amber-600 font-semibold">Libur</span>
-                    )}
                   </td>
                   <td className="px-5 py-4 text-gray-600">{row.quota}</td>
+                  <td className="px-5 py-4">
+                    <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${status.badge}`}>
+                      {status.label}
+                    </span>
+                  </td>
                   <td className="px-5 py-4">
                     <div className="flex gap-1.5 justify-end">
                       <button
@@ -304,7 +315,7 @@ export default function JadwalPanel() {
                             end_time: row.end_time.slice(0, 5),
                             clinic: row.clinic,
                             quota: row.quota,
-                            is_holiday: row.is_holiday,
+                            status: row.status ?? (row.is_holiday ? "libur" : "aktif"),
                           });
                           setMessage("");
                           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -324,7 +335,8 @@ export default function JadwalPanel() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

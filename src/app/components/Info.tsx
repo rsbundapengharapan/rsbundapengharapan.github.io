@@ -19,7 +19,9 @@ export default function Info() {
             .eq("day", currentDay)
             .eq("is_holiday", false)
             .order("start_time")
-            .then(({ data }) => setTodaySchedules((data as Jadwal[]) ?? []));
+            .then(({ data }) =>
+                setTodaySchedules(((data as Jadwal[]) ?? []).filter((s) => (s.status ?? "aktif") === "aktif"))
+            );
     }, [currentDay]);
 
     const formatTime = (time: string) => {

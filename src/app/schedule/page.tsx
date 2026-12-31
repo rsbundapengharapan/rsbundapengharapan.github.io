@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Call from "../components/Call";
 import Footer from "../components/Footer";
-import { supabase, supabaseReady, Jadwal } from "../../lib/supabase";
+import { supabase, supabaseReady, Jadwal, STATUS_PRAKTIK } from "../../lib/supabase";
 
 const daysOfWeek = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
 
@@ -49,20 +49,30 @@ export default function Schedule() {
                   <h3 className="text-gray-900 font-bold mb-2">{day}</h3>
                   <ul>
                     {schedules
-                      .filter((schedule) => schedule.day === day && !schedule.is_holiday)
-                      .map((schedule) => (
-                        <li key={schedule.id} className="text-gray-800 text-sm mb-2">
-                          <span className="font-bold">{schedule.clinic.replace("Poliklinik ", "Poli ")}</span>
-                          <br />
-                          <span>{schedule.doctor_name}</span>
-                          <br />
-                          <span className="bg-gray-200 rounded-lg">
-                            {formatTime(schedule.start_time)} - {formatTime(schedule.end_time)}
-                          </span>
-                          <br />
-                          <br />
-                        </li>
-                      ))}
+                      .filter((schedule) => schedule.day === day && !schedule.is_holiday && schedule.status !== "libur")
+                      .map((schedule) => {
+                        const status = schedule.status && schedule.status !== "aktif"
+                          ? STATUS_PRAKTIK.find((s) => s.value === schedule.status)
+                          : null;
+                        return (
+                          <li key={schedule.id} className="text-gray-800 text-sm mb-2">
+                            <span className="font-bold">{schedule.clinic.replace("Poliklinik ", "Poli ")}</span>
+                            {status && (
+                              <span className={`ml-2 inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${status.badge}`}>
+                                {status.label}
+                              </span>
+                            )}
+                            <br />
+                            <span>{schedule.doctor_name}</span>
+                            <br />
+                            <span className="bg-gray-200 rounded-lg">
+                              {formatTime(schedule.start_time)} - {formatTime(schedule.end_time)}
+                            </span>
+                            <br />
+                            <br />
+                          </li>
+                        );
+                      })}
                   </ul>
                 </div>
               ))}

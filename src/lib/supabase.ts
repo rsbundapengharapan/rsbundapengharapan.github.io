@@ -27,6 +27,8 @@ export type Staff = {
   created_at: string;
 };
 
+export type StatusPraktik = "aktif" | "cuti" | "libur";
+
 export type Jadwal = {
   id: string;
   doctor_id: string;
@@ -37,9 +39,16 @@ export type Jadwal = {
   clinic: string;
   quota: number;
   is_holiday: boolean;
+  status: StatusPraktik;
 };
 
 export const HARI = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU"];
+
+export const STATUS_PRAKTIK: { value: StatusPraktik; label: string; badge: string }[] = [
+  { value: "aktif", label: "Aktif", badge: "bg-emerald-50 text-emerald-700" },
+  { value: "cuti", label: "Cuti", badge: "bg-amber-50 text-amber-700" },
+  { value: "libur", label: "Libur", badge: "bg-gray-100 text-gray-500" },
+];
 
 export const slugify = (text: string) =>
   text
