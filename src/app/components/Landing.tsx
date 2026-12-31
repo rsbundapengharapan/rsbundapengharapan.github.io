@@ -43,7 +43,7 @@ export default function Landing() {
     <section className="px-4 pt-4 sm:px-6 lg:px-8">
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-12">
         {/* Hero slideshow */}
-        <div className="relative h-[420px] overflow-hidden rounded-3xl bg-white sm:h-[480px] lg:col-span-7 lg:h-[540px]">
+        <div className="relative isolate h-[420px] rounded-3xl bg-white [clip-path:inset(0_round_1.5rem)] sm:h-[480px] lg:col-span-7 lg:h-[540px]">
           {SLIDES.map((slide, index) => (
             <div
               key={slide.image}
@@ -58,7 +58,11 @@ export default function Landing() {
                 fill
                 priority={index === 0}
                 sizes="(min-width: 1024px) 58vw, 100vw"
-                className="rounded-3xl object-cover"
+                className="object-cover"
+                style={{
+                  maskImage: "linear-gradient(to top, transparent 0%, black 55%)",
+                  WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 55%)",
+                }}
               />
             </div>
           ))}
@@ -134,14 +138,18 @@ export default function Landing() {
         <div className="grid grid-cols-2 grid-rows-[1.15fr_1fr] gap-3 sm:gap-4 lg:col-span-5">
           <Link
             href="/about"
-            className="group relative col-span-2 min-h-[200px] overflow-hidden rounded-3xl bg-white"
+            className="group relative isolate col-span-2 min-h-[200px] rounded-3xl bg-white [clip-path:inset(0_round_1.5rem)]"
           >
             <Image
               src="/images/direktur.webp"
               alt="Direktur RS Bunda Pengharapan"
               fill
               sizes="(min-width: 1024px) 38vw, 100vw"
-              className="rounded-3xl object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              style={{
+                maskImage: "linear-gradient(to top, transparent 0%, black 50%)",
+                WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 50%)",
+              }}
             />
             <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-white via-white/70 to-transparent" />
             <span className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-cusblue text-white shadow-sm transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -186,13 +194,17 @@ export default function Landing() {
             </div>
           </button>
 
-          <div className="group relative min-h-[150px] overflow-hidden rounded-3xl bg-white">
+          <div className="group relative isolate min-h-[150px] rounded-3xl bg-white [clip-path:inset(0_round_1.5rem)]">
             <Image
               src="/images/radiologi.webp"
               alt="Pemeriksaan MCU di laboratorium dan radiologi RS Bunda Pengharapan"
               fill
               sizes="(min-width: 1024px) 19vw, 50vw"
-              className="rounded-3xl object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              style={{
+                maskImage: "linear-gradient(to top, transparent 0%, black 50%)",
+                WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 50%)",
+              }}
             />
             <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-white via-white/70 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4">
